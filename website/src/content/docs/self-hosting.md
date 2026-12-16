@@ -3,9 +3,10 @@ title: Self-hosting the server
 description: Run the Cortadel container with FalkorDB or Memgraph, and every configuration knob.
 ---
 
-Cortadel runs as **one container, one port**. The ASP.NET Core process serves the REST API, the MCP
-endpoint, Swagger, and the React dashboard on `:3001`. It needs three things reachable from the
-container:
+Cortadel runs as **one container, one port**. A single server process serves the REST API, the MCP
+endpoint, the OpenAPI UI (`/swagger`), and the dashboard on `:3001`. The server is closed source and
+ships as a prebuilt image: you pull it and configure it through environment variables. It needs
+three things reachable from the container:
 
 1. a **graph database** — FalkorDB or Memgraph,
 2. an **embedding provider** — Ollama, LM Studio, or Azure OpenAI (external; there is no built-in
@@ -54,7 +55,7 @@ EMBED_MODEL=nomic-embed-text docker compose up    # lighter embedding (then set 
 ```
 
 :::note
-Keep `MEMFORGE_Embedding__Dimensions` in sync with your embedding model's output dimension
+Keep `CORTADEL_Embedding__Dimensions` in sync with your embedding model's output dimension
 (intelli-embed-v3 = 1024, nomic-embed-text = 768) — a mismatch hard-fails startup on the dimension guard.
 :::
 
@@ -62,7 +63,7 @@ Prefer to **bring your own** graph DB and providers? Use one of the composes bel
 
 ## Docker Compose (FalkorDB)
 
-FalkorDB is the recommended default — it's fast and starts instantly.
+FalkorDB is the image's default graph store, and the one the published benchmarks ran on.
 
 ```yaml
 # docker-compose.yml
@@ -81,25 +82,25 @@ services:
     ports:
       - "3001:3001"
     environment:
-      MEMFORGE_Database__Provider: falkordb
-      MEMFORGE_FalkorDb__Host: "falkordb:6379"     # host:port in ONE value (there is no __Port key)
-      MEMFORGE_FalkorDb__GraphName: cortadel
-      # MEMFORGE_FalkorDb__Password: "..."          # only if your FalkorDB requires AUTH
+      CORTADEL_Database__Provider: falkordb
+      CORTADEL_FalkorDb__Host: "falkordb:6379"     # host:port in ONE value (there is no __Port key)
+      CORTADEL_FalkorDb__GraphName: cortadel
+      # CORTADEL_FalkorDb__Password: "..."          # only if your FalkorDB requires AUTH
 
       # Embeddings — an external provider is required (example: Ollama on the host, OpenAI-compatible /v1).
-      MEMFORGE_Embedding__Provider: ollama
-      MEMFORGE_Embedding__Ollama__Endpoint: "http://host.docker.internal:11434/v1"
-      MEMFORGE_Embedding__Ollama__Model: "snowflake-arctic-embed2"
-      MEMFORGE_Embedding__Dimensions: "1024"        # MUST match your model's output dimension
+      CORTADEL_Embedding__Provider: ollama
+      CORTADEL_Embedding__Ollama__Endpoint: "http://host.docker.internal:11434/v1"
+      CORTADEL_Embedding__Ollama__Model: "snowflake-arctic-embed2"
+      CORTADEL_Embedding__Dimensions: "1024"        # MUST match your model's output dimension
 
       # LLM (write-time only). There is no 'ollama' LLM provider — point 'lmstudio' at any
       # OpenAI-compatible /v1 (LM Studio or Ollama), or use 'azure'.
-      MEMFORGE_Llm__Provider: lmstudio
-      MEMFORGE_Llm__LmStudioEndpoint: "http://host.docker.internal:11434/v1"
-      MEMFORGE_Llm__LmStudioModel: "qwen2.5:7b-instruct"
+      CORTADEL_Llm__Provider: lmstudio
+      CORTADEL_Llm__LmStudioEndpoint: "http://host.docker.internal:11434/v1"
+      CORTADEL_Llm__LmStudioModel: "qwen2.5:7b-instruct"
 
       # Auth — empty = OPEN (every REST + MCP endpoint is unauthenticated). Set a secret on any shared network.
-      MEMFORGE_Auth__Secret: ""
+      CORTADEL_Auth__Secret: ""
     volumes:
       - cortadel-cache:/app/cache                   # persist embedding/LLM disk cache + backups
 
@@ -120,27 +121,27 @@ docker compose up
 ```yaml
   memgraph:
     image: memgraph/memgraph-mage:latest
-    command: ["--experimental-enabled=text-search"]   # required for BM25
     ports: ["7687:7687"]
 ```
 
 ```yaml
     environment:
-      MEMFORGE_Database__Provider: memgraph
-      MEMFORGE_Memgraph__Url: "bolt://memgraph:7687"   # a full bolt URL — there is no __Host/__Port
-      # MEMFORGE_Memgraph__Username: "..."
-      # MEMFORGE_Memgraph__Password: "..."
+      CORTADEL_Database__Provider: memgraph            # required: the image defaults to falkordb
+      CORTADEL_Memgraph__Url: "bolt://memgraph:7687"   # a full bolt URL — there is no __Host/__Port
+      # CORTADEL_Memgraph__Username: "..."
+      # CORTADEL_Memgraph__Password: "..."
 ```
 
 :::note
-Memgraph's BM25 full-text search needs `--experimental-enabled=text-search`.
+Use Memgraph 3.6 or later, where full-text search is built in. Do not pass the old
+`--experimental-enabled=text-search` flag: current images reject it and exit at startup.
 :::
 
 ## Dependencies at a glance
 
 | Component | In the image? | You provide |
 |---|---|---|
-| .NET 10 runtime, dashboard SPA | ✅ | — |
+| **Server** — REST API, MCP endpoint, dashboard | ✅ | — |
 | **Reranker** — bge-reranker-v2-m3 (int8, CPU) | ✅ baked in | *(optional)* a GPU rerank endpoint |
 | **Graph database** | ❌ | FalkorDB **or** Memgraph |
 | **Embedding provider** | ❌ | Ollama, LM Studio, or Azure OpenAI |
@@ -148,42 +149,42 @@ Memgraph's BM25 full-text search needs `--experimental-enabled=text-search`.
 
 ## Configuration reference
 
-Every setting binds from `appsettings.json`, then from environment variables prefixed **`MEMFORGE_`**
-with `__` (double underscore) as the section separator. Nested keys chain the separator:
-`Embedding:Ollama:Endpoint` → `MEMFORGE_Embedding__Ollama__Endpoint`.
+Every setting is an environment variable prefixed **`CORTADEL_`**, with `__` (double underscore) as
+the section separator. Nested keys chain the separator:
+`Embedding:Ollama:Endpoint` → `CORTADEL_Embedding__Ollama__Endpoint`.
 
 ### Database
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `Database:Provider` → `MEMFORGE_Database__Provider` | `memgraph` | `falkordb` or `memgraph` |
+| `Database:Provider` → `CORTADEL_Database__Provider` | `falkordb` | `falkordb` or `memgraph` |
 
 ### FalkorDB — when `Database:Provider=falkordb`
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `FalkorDb:Host` → `MEMFORGE_FalkorDb__Host` | `localhost:6379` | **`host:port` in one value** (no separate `Port` key) |
-| `FalkorDb:Password` → `MEMFORGE_FalkorDb__Password` | *(empty)* | only if AUTH is enabled |
-| `FalkorDb:GraphName` → `MEMFORGE_FalkorDb__GraphName` | `memforge` | graph key name |
+| `FalkorDb:Host` → `CORTADEL_FalkorDb__Host` | `localhost:6379` | **`host:port` in one value** (no separate `Port` key) |
+| `FalkorDb:Password` → `CORTADEL_FalkorDb__Password` | *(empty)* | only if AUTH is enabled |
+| `FalkorDb:GraphName` → `CORTADEL_FalkorDb__GraphName` | `memforge` | graph key name |
 
 ### Memgraph — when `Database:Provider=memgraph`
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `Memgraph:Url` → `MEMFORGE_Memgraph__Url` | `bolt://localhost:7687` | **a full bolt URL** (no separate host/port) |
+| `Memgraph:Url` → `CORTADEL_Memgraph__Url` | `bolt://localhost:7687` | **a full bolt URL** (no separate host/port) |
 | `Memgraph:Username` / `Memgraph:Password` | *(empty)* | Bolt credentials |
 | `Memgraph:MaxPoolSize` | `50` | connection pool size |
 
 :::note
-Memgraph needs `--experimental-enabled=text-search` for BM25 full-text search.
+Memgraph 3.6 or later is required for full-text search; it needs no startup flag.
 :::
 
 ### Embeddings — required (no built-in model)
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `Embedding:Provider` → `MEMFORGE_Embedding__Provider` | *(unset → errors)* | `ollama`, `lmstudio`, or `azure` |
-| `Embedding:Dimensions` → `MEMFORGE_Embedding__Dimensions` | `1024` | **must match your model and the vector index** |
+| `Embedding:Provider` → `CORTADEL_Embedding__Provider` | *(unset → errors)* | `ollama`, `lmstudio`, or `azure` |
+| `Embedding:Dimensions` → `CORTADEL_Embedding__Dimensions` | `1024` | **must match your model and the vector index** |
 
 Then set the block for your chosen provider:
 
@@ -199,7 +200,7 @@ Used for fact extraction, dedup verdicts, and entity/community summaries. **Read
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `Llm:Provider` → `MEMFORGE_Llm__Provider` | *(auto)* | `azure` or `lmstudio` — **no `ollama` provider**; use `lmstudio` against Ollama's `/v1` |
+| `Llm:Provider` → `CORTADEL_Llm__Provider` | *(auto)* | `azure` or `lmstudio` — **no `ollama` provider**; use `lmstudio` against Ollama's `/v1` |
 
 | Provider | Endpoint / credentials | Model |
 |---|---|---|
@@ -212,19 +213,20 @@ Ships **inside the image** (bge-reranker-v2-m3, int8, CPU) — no external servi
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `Rerank:Provider` → `MEMFORGE_Rerank__Provider` | `onnx` | `onnx` (CPU, baked in) or `http` (GPU) |
-| `Rerank:HttpEndpoint` → `MEMFORGE_Rerank__HttpEndpoint` | *(empty)* | a llama.cpp `/v1/reranking` server; setting it selects `http` |
+| `Rerank:Provider` → `CORTADEL_Rerank__Provider` | `onnx` | `onnx` (the in-image CPU model) or `http` (a GPU rerank server) |
+| `Rerank:HttpEndpoint` → `CORTADEL_Rerank__HttpEndpoint` | *(empty)* | a `/v1/reranking` server, e.g. llama.cpp; setting it selects `http` |
 
 ### Auth
 
 | Setting → env var | Default | Notes |
 |---|---|---|
-| `Auth:Secret` → `MEMFORGE_Auth__Secret` | *(empty = OPEN)* | HMAC key secret; empty leaves every endpoint unauthenticated |
+| `Auth:Secret` → `CORTADEL_Auth__Secret` | *(empty = OPEN)* | the secret API keys are derived from; empty leaves every REST and MCP endpoint unauthenticated |
 
-Mint a user's API key:
+The container ships with auth **off**. Set a secret before the server is reachable from anywhere
+but localhost, then mint a user's API key:
 
 ```bash
-docker run --rm -e MEMFORGE_Auth__Secret="your-secret" ghcr.io/cortadel/cortadel mint-key alice
+docker run --rm -e CORTADEL_Auth__Secret="your-secret" ghcr.io/cortadel/cortadel mint-key alice
 ```
 
 ### Caching & backups (optional)
@@ -250,7 +252,7 @@ maintenance endpoint, or override the guard for a deliberate migration:
 
 ```
 POST /api/v1/debug/reindex-vectors        # rebuild vectors with the new model
-MEMFORGE_Embedding__SkipDimensionGuard=true   # boot past the guard on purpose
+CORTADEL_Embedding__SkipDimensionGuard=true   # boot past the guard on purpose
 ```
 
 ## Licensing

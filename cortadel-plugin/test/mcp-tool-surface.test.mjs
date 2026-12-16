@@ -1,7 +1,7 @@
 // The shipped skills are INSTRUCTIONS the model follows. A skill naming a tool the server does not
 // expose does not fail loudly — the model simply tries to call it and improvises when it is not
 // there. That is what happened to the `reconcile` skill: the server folded six MCP tools into two
-// on 2026-08-21 (see McpSurfaceTests in the server repo, which pins the surface), the public plugin
+// on 2026-08-21, the public plugin
 // never got the memo, and the skill went on telling the model to call three tools that no longer
 // existed. Nothing in this repo noticed, because nothing in this repo asserted the tool surface.
 //
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const PLUGIN_ROOT = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]$/, '');
 const SKILLS_DIR = join(PLUGIN_ROOT, 'skills');
 
-/** The server's entire MCP surface. Mirrors McpSurfaceTests: exactly these two, nothing else. */
+/** The server's entire MCP surface: exactly these two, nothing else. */
 const MCP_TOOLS = new Set(['add_memories', 'search_memory']);
 
 /** Tools that USED to exist and must never reappear as MCP calls. Kept for a precise message. */

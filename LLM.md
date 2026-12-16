@@ -16,9 +16,10 @@ Reads are BM25 + vector search fused with Reciprocal Rank Fusion, with an option
 cross-encoder rerank — **zero LLM calls on the read path**.
 
 This repository (`cortadel/cortadel`) is Cortadel's open extension surface — three published
-SDKs, a Claude Code/Codex plugin, an agent skill, and docs — all Apache-2.0. The server itself
-(the engine + dashboard container) is closed-core; free to self-host for personal/dev use, a
-commercial license is required for business use (see `docs/self-hosting.md`).
+SDKs, twelve framework integrations, a Claude Code/Codex plugin, an agent skill, and docs — all
+Apache-2.0. The server itself (the engine + dashboard container) is closed source and ships as a
+prebuilt image; free to self-host for personal/dev use, a commercial license is required for
+business use (see `docs/self-hosting.md`).
 
 ## Two deployment paths
 
@@ -27,17 +28,17 @@ against either target; only the URL changes:
 
 1. **Hosted** — `https://app.cortadel.ai`, the live Cortadel service. Get an API key from its
    dashboard.
-2. **Self-hosted** — run the container yourself:
-   ```bash
-   docker run -p 3001:3001 ghcr.io/cortadel/cortadel:latest
-   ```
-   or the batteries-included compose (graph DB + embeddings + LLM, CPU-only):
+2. **Self-hosted** — run the container yourself. The batteries-included compose bundles a graph
+   DB, embeddings and an LLM, CPU-only:
    ```bash
    curl -O https://raw.githubusercontent.com/cortadel/cortadel/main/docker-compose.yml
    docker compose up
    ```
-   Default `base_url`: `http://localhost:3001`. See `docs/self-hosting.md` for bringing your own
-   graph DB / embedding / LLM providers.
+   The image alone (`ghcr.io/cortadel/cortadel:latest`) is not enough: the server needs a graph
+   database (FalkorDB is the image's default, Memgraph is a setting away), an embedding endpoint
+   and an LLM endpoint, and it ships no embedding model. Configuration is environment variables
+   with the `CORTADEL_` prefix and `__` between sections (`CORTADEL_FalkorDb__Host`); every key is
+   in `docs/self-hosting.md`. Default `base_url`: `http://localhost:3001`.
 
 Auth (both paths): `Authorization: Bearer <token>`, the `API_KEY` header, or `?api_key=<token>` —
 self-hosted defaults to auth **disabled** (empty secret); the hosted service requires a key.
@@ -90,8 +91,12 @@ shape. Two tools, no MCP resources or prompts: `add_memories` and `search_memory
 capabilities ride inside those two — `"role: content"` conversation turns and image
 URL/data-URI/base64 items go in the `add_memories` array (auto-classified per item), and learned
 skills come back from `search_memory` (top match inlined as `primary_skill`; `ids: ["skill:<id>"]`
-expands one). Entity reconciliation is REST only, never MCP: `/api/v1/entities/reconcile`. Full
-detail: `docs/mcp.md`.
+expands one). `search_memory` returns ranked rows by default; `context=true` (or REST
+`POST /api/v1/context`) returns a token-bounded, cited entity/triple/claim pack instead, and
+`detail: "headline"` followed by `ids: [...]` scans cheaply and then expands without a second
+search. Tool results are compact text only — there is no JSON mode; programmatic consumers use
+REST. Entity reconciliation is REST only, never MCP: `/api/v1/entities/reconcile`. Full detail:
+`docs/mcp.md`.
 
 For Claude Code/Codex specifically, this repo also ships a packaged plugin
 (`cortadel-plugin/`, `cortadel-memory`) with push-recall/session-bootstrap/auto-capture
@@ -99,7 +104,7 @@ hooks in addition to this same MCP server — see `docs/plugin.md`.
 
 ## Three SDKs — real install commands and constructors
 
-All three are thin, typed facades over a Kiota-generated transport, published at `1.0.0`, and
+All three are thin, typed facades over a Kiota-generated transport, published at `1.2.0`, and
 **intentionally divergent in constructor shape per language's own idiom** — don't assume one
 language's calling convention for another:
 
@@ -182,7 +187,7 @@ TypeScript, PascalCase+Async in .NET, snake_case in Python.
 - **SDK `SearchOptions`/`ListOptions` are a strict subset of the wire request.** `top_k`, `mode`,
   `session_id`, `rerank`, `memory_type` are reachable through `search()`; the wire's
   `expand_query`, `include_faded`, `include_session_arm`, `token_budget` (search) and `as_of`
-  (list) are not exposed by any `1.0.0` SDK — call `POST /api/v1/memories/search` directly for
+  (list) are not exposed by any `1.2.0` SDK — call `POST /api/v1/memories/search` directly for
   those.
 - **Python's `MemoryDetail.metadata`/`MemoryListItem.metadata` are always `None`** — the wire's
   untyped `metadata_` field is dropped by Kiota's Python generator; .NET/TypeScript don't have

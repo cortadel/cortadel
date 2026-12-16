@@ -26,9 +26,8 @@ docker run -p 3001:3001 ghcr.io/cortadel/cortadel:latest
 ```
 
 — then wire up FalkorDB or Memgraph plus an embedding/LLM provider; see `docs/self-hosting.md` in
-this repo for the full environment-variable reference (`MEMFORGE_Database__Provider`,
-`MEMFORGE_Embedding__Provider`, `MEMFORGE_Llm__Provider`, etc. — the config prefix is `MEMFORGE_`
-even though the product is Cortadel).
+this repo for the full environment-variable reference (`CORTADEL_Database__Provider`,
+`CORTADEL_Embedding__Provider`, `CORTADEL_Llm__Provider`, etc. — the config prefix is `CORTADEL_`).
 
 ## Step 2: Install an SDK
 
@@ -189,13 +188,13 @@ unauthenticated. That's fine for local development; **do not expose an open inst
 internet.**
 
 ```bash
-MEMFORGE_Auth__Secret=<a-long-random-string>
+CORTADEL_Auth__Secret=<a-long-random-string>
 ```
 
-Then mint a key for a user with the bundled CLI inside the container:
+Then mint a key for a user — the server image doubles as the key CLI:
 
 ```bash
-docker exec -it <container> dotnet Cortadel.Api.dll mint-key alice
+docker run --rm -e CORTADEL_Auth__Secret=<the-same-secret> ghcr.io/cortadel/cortadel mint-key alice
 # prints a bearer token bound to userId "alice"
 ```
 
@@ -257,7 +256,7 @@ The standard round trip is the same across every surface:
 **Startup hard-fails on a dimension mismatch**
 - The vector index dimension is fixed at first run. Switching to an embedding model with a
   different output dimension needs either `POST /api/v1/debug/reindex-vectors` to rebuild vectors,
-  or `MEMFORGE_Embedding__SkipDimensionGuard=true` to boot past the guard on purpose.
+  or `CORTADEL_Embedding__SkipDimensionGuard=true` to boot past the guard on purpose.
 
 **A 200 response but nothing new was stored**
 - Check the `event` field on the response — `SKIP_DUPLICATE` means the dedup pipeline matched an

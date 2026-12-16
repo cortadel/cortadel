@@ -27,7 +27,7 @@
     "api_key": {
       "type": "string",
       "title": "API key",
-      "description": "API key for your user. Mint one on the server with: dotnet Cortadel.Api.dll mint-key <user>.",
+      "description": "API key for your user. Self-hosted: mint one with the server image and your auth secret: docker run --rm -e CORTADEL_Auth__Secret=<secret> ghcr.io/cortadel/cortadel mint-key <user>.",
       "required": true,
       "sensitive": true
     },

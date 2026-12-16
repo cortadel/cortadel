@@ -36,7 +36,7 @@ public class CortadelClientHttpTests
         Content = new StringContent(body, System.Text.Encoding.UTF8, "text/html"),
     };
 
-    /// <summary>Empty body, no Content-Type - exactly what ASP.NET Core returns for an unmatched route.</summary>
+    /// <summary>Empty body, no Content-Type - exactly what the server returns for an unmatched route.</summary>
     private static HttpResponseMessage EmptyNoContentType(HttpStatusCode status) => new(status);
 
     [Fact]
@@ -277,7 +277,7 @@ public class CortadelClientHttpTests
     [Fact]
     public async Task GetAsync_Returns404AsNull_WhenTheBodyIsEmptyWithNoContentType()
     {
-        // This is what ASP.NET Core actually returns for an unmatched route: Kiota cannot
+        // This is what the server actually returns for an unmatched route: Kiota cannot
         // deserialize an ApiError from it, so it falls back to throwing the plain ApiException
         // base type - which still carries the real ResponseStatusCode, unlike the ApiError
         // subtype the original filter checked.

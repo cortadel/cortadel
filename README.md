@@ -2,22 +2,21 @@
 
 <h1>Cortadel™</h1>
 
-<h3><em>Long-term memory for AI agents — a temporal knowledge graph, not a vector blob.</em></h3>
+<h3><em>Memory for AI agents that changes its mind.</em></h3>
 
 <p>
-  <strong>MCP</strong> · <strong>REST</strong> · <strong>dashboard</strong>, in one self-hosted container on <strong>.NET 10</strong> — backed by <strong>FalkorDB</strong> or <strong>Memgraph</strong>.
+  Long-term memory behind <strong>MCP</strong>, <strong>REST</strong> and a <strong>dashboard</strong> — one self-hosted container, one port, over <strong>FalkorDB</strong> or <strong>Memgraph</strong>.
 </p>
 
 <p>
-  <strong>Temporal graph</strong> · nothing is overwritten &nbsp;·&nbsp;
-  <strong>Self-reconciling</strong> · merges its own duplicates &nbsp;·&nbsp;
+  <strong>Adjudicated writes</strong> · contradictions are resolved, not appended &nbsp;·&nbsp;
+  <strong>Bi-temporal</strong> · nothing is overwritten &nbsp;·&nbsp;
   <strong>Reranked</strong> · local cross-encoder &nbsp;·&nbsp;
   <strong>Zero-LLM reads</strong>
 </p>
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-5B5BD6?style=flat-square" alt="License Apache-2.0" /></a>
-  <img src="https://img.shields.io/badge/.NET-10%2B-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt=".NET 10+" />
   <a href="https://www.nuget.org/packages/Cortadel.Sdk"><img src="https://img.shields.io/nuget/v/Cortadel.Sdk?style=flat-square&logo=nuget&logoColor=white&label=NuGet&color=004880" alt="Cortadel.Sdk on NuGet" /></a>
   <a href="https://pypi.org/project/cortadel/"><img src="https://img.shields.io/pypi/v/cortadel?style=flat-square&logo=pypi&logoColor=white&label=PyPI&color=3775A9" alt="cortadel on PyPI" /></a>
   <a href="https://www.npmjs.com/package/@cortadel/sdk"><img src="https://img.shields.io/npm/v/%40cortadel%2Fsdk?style=flat-square&logo=npm&logoColor=white&label=npm&color=CB3837" alt="@cortadel/sdk on npm" /></a>
@@ -43,69 +42,67 @@
 
 <div align="center">
 
-**Your AI forgets everything between sessions. Cortadel remembers — and reasons over what changed.**
+**Most memory layers append. Tell one that something changed and you get both answers back.**
 
 </div>
 
-Cortadel automatically extracts facts from conversations, links them into a **bi-temporal knowledge graph**, resolves contradictions, merges duplicate entities, forgets what's stale, and hands your agent the right context — in milliseconds, with **no LLM call on the read path**. Memory, graph, and reranked retrieval in one system, on your own infrastructure.
+Cortadel adjudicates the collision instead. A write is intent-classified, checked against near-duplicates and given a verdict, and a superseding fact closes the earlier one with an end date rather than deleting or overwriting it. Recall returns a single answer, the history stays queryable, and there is **no LLM call on the read path**.
 
-> **Status — early access.** This repository is Cortadel's **open extension surface**: the official **SDKs, docs, and examples** (Apache-2.0). The Cortadel **server** (memory engine + dashboard) is the product, shipped as a container image — see [Self-hosting](docs/self-hosting.md). The **.NET SDK** ([NuGet](https://www.nuget.org/packages/Cortadel.Sdk)), **Python SDK** ([PyPI](https://pypi.org/project/cortadel/)), and **TypeScript SDK** ([npm](https://www.npmjs.com/package/@cortadel/sdk)) are all published.
+> **What this repository is.** Cortadel's **open surface**: the official **SDKs**, the **framework integrations**, the **Claude Code & Codex plugin**, the **docs** and the **examples**, all Apache-2.0. The Cortadel **server** (memory engine + dashboard) is closed source and ships as a prebuilt container image, free to self-host for personal and development use — see [Self-hosting](docs/self-hosting.md). The **.NET SDK** ([NuGet](https://www.nuget.org/packages/Cortadel.Sdk)), **Python SDK** ([PyPI](https://pypi.org/project/cortadel/)), and **TypeScript SDK** ([npm](https://www.npmjs.com/package/@cortadel/sdk)) are all published.
 
 |  |  |
 |---|---|
 | 🧠 **Temporal graph memory** | Facts, entities, and their relationships — with *when* each was true. Bi-temporal: edits **supersede**, never overwrite, so history stays queryable. |
-| ✍️ **Intent-aware writes** | "Remember X", "forget X", "X is resolved" all do the right thing. A five-verb pipeline (store / invalidate / delete / touch / resolve), not append-only. |
-| 🔍 **Hybrid retrieval + reranker** | BM25 + vector fused with RRF, then a **local cross-encoder** (bge-reranker-v2-m3). All enrichment happens at write time; reads make **zero LLM calls**. |
-| 🧩 **Self-reconciling graph** | A reversible, human-in-the-loop engine **merges duplicate entities and supersedes stale ones** — with an LLM judge, auto-approve, and a review UI. Nothing else in the field does this. |
-| 🌐 **Communities** | Hierarchical **Louvain** communities (and cross-user shared ones) summarize what your graph *means*, not just what it stores. |
-| 🔌 **Two ways in** | A typed **REST API** and a **Model Context Protocol** endpoint — Claude, Cursor, or your own agent connect with zero glue. |
-| 📦 **One container** | API + MCP + dashboard in a single .NET 10 process over **FalkorDB** or **Memgraph**. Lossless per-user **backup / export / import**. |
-
-Built **.NET-first** — the production-grade agent-memory engine the .NET ecosystem was missing.
+| ✍️ **Intent-aware writes** | "Remember X", "forget X", "X is resolved" all do the right thing. Five verbs (store / invalidate / delete-entity / touch / resolve), not append-only. |
+| ⚖️ **Adjudicated dedup** | A vector lookup finds near-duplicates, then an LLM returns a verdict: duplicate, supersedes, contradiction or different. A negation guard keeps "I like X" and "I don't like X" apart. |
+| 🔍 **Hybrid retrieval + reranker** | Full-text and vector arms fused with RRF, then a **local cross-encoder** (bge-reranker-v2-m3) re-reads the top of the list. All enrichment happens at write time; reads make **zero LLM calls**. |
+| 🧾 **Context packs** | `search_memory(context=true)` or `POST /api/v1/context` compiles a token-budgeted, cited pack of entities, live triples and claims instead of rows. Read-side and zero-LLM. |
+| 🧩 **Reversible entity merge** | Duplicate entities are merged and stale ones superseded, with an LLM judge, auto-approve, and a review UI — and every merge can be undone. |
+| 🌐 **Communities** | Community detection over the entity graph summarizes what your graph *means*, not just what it stores. |
+| 🔌 **Two ways in** | A typed **REST API** and a **Model Context Protocol** endpoint with exactly two tools — Claude, Cursor, or your own agent connect with zero glue. |
+| 📦 **One container** | API, MCP endpoint, OpenAPI UI and dashboard are one server process on one port, over **FalkorDB** or **Memgraph**. Per-user **backup / export / import**. |
 
 ## Why Cortadel is *different*
 
 Most "AI memory" is a vector store with an LLM stapled on top. Cortadel is a **memory engine**:
 
-- **It remembers *when*, not just *what*.** Every fact and edge is bi-temporal. Ask "what did we believe on June 1?" and get the answer as of that date — contradictions are invalidated, not deleted.
-- **It curates itself.** Duplicate entities get merged, renamed things get superseded, and every automatic decision is **reversible** and reviewable. Your graph gets *cleaner* over time instead of noisier.
-- **It's fast where it counts.** The expensive work (extraction, dedup, enrichment, embeddings, community detection) runs **at write time, off the request path**. Retrieval is BM25 + vector + RRF + a local reranker with **no LLM in the loop** — so recall stays sharp and latency stays low.
-- **It's yours.** Self-hosted, inspectable behavior, dual graph backends, and a data model you can **export losslessly** and move. No managed black box required.
+- **It decides, not just stores.** A vector store has no opinion about contradiction: six months after "we ship from Rotterdam", "we moved to Memphis" is simply a second row. Here the colliding write is adjudicated, and a `SUPERSEDES` verdict closes the earlier fact so recall stops returning it.
+- **It remembers *when*, not just *what*.** Every fact is bi-temporal. Ask what was true on June 1 with `as_of` and get the answer as of that date — a superseded memory is closed, not deleted.
+- **It curates itself.** Duplicate entities get merged, renamed things get superseded, and every automatic merge is **reversible** and reviewable.
+- **The expensive work happens once.** Extraction, dedup, enrichment, embeddings and community detection run **at write time, off the request path**. Retrieval is full-text + vector + RRF + a local reranker with **no LLM in the loop**.
+- **It's yours.** Self-hosted, two graph backends, and a data model you can **export** and move. Your server calls no Cortadel service; what leaves your network is whatever you send to the embedding and LLM endpoints you configure, and both can be local models.
 
 ## *Benchmarks*
 
-Retrieval quality on the two standard conversational-memory benchmarks, measured by a **reproducible in-repo harness** on **local models** (self-hosted embeddings + local cross-encoder):
+Retrieval quality on the two standard conversational-memory benchmarks, measured on **local models** (self-hosted embeddings + the local cross-encoder), on FalkorDB, on CPU:
 
 | Benchmark | Metric | Raw fusion | + Cross-encoder rerank |
 |---|---|---|---|
-| **LongMemEval** | Recall@5 · @10 · @20 | 75.2 · 80.8 · 89.6 | **93.0 · 95.0 · 98.0** |
-| **LongMemEval** | MRR | 0.652 | **0.872** |
-| **LoCoMo** | Recall@5 · MRR | — | **92.3 · 0.839** |
+| **LongMemEval-s** · 500 questions | Recall@5 · @20 | 75.2% · 89.6% | **93.0% · 98.0%** |
+| **LongMemEval-s** | MRR | 0.652 | **0.872** |
+| **LongMemEval-s** | Mean latency per query | 1,026 ms | 10,229 ms |
+| **LoCoMo** · 1,986 QA pairs over 272 memories | Recall@5 · @10 · @20 · MRR | — | **92.3% · 95.3% · 97.6% · 0.839** |
 
-> **Honest by default.** These are **retrieval-recall** numbers from a harness you can run yourself, on local models — *not* LLM-judged answer accuracy on a managed cloud stack. That's a different (and easier-to-inflate) axis; we report the reproducible one. Your mileage scales with your embedding and reranker models.
+> **What these are, and what they are not.** These are **retrieval-recall** numbers — did the right evidence come back — *not* LLM-judged answer accuracy, so they do not belong in one table with competitors' answer-accuracy figures. The reranker is the reason recall is 93.0%, and the reason a reranked query costs about ten times the latency on CPU; a GPU rerank endpoint is one setting away. We publish no product latency number: the figures above are benchmark runs, and they move tenfold with configuration alone.
 
 ## How Cortadel *compares*
 
-A capability view of the self-hostable OSS memory systems, from a code-grounded review of each project's source (Aug 2026):
+Capabilities, not benchmark scores — those are measured on different axes and the numbers are contested.
 
-| Capability | **Cortadel** | mem0 (OSS) | Graphiti | cognee | Supermemory |
+| Capability | **Cortadel** | Cognee | Graphiti | mem0 | Supermemory |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Self-hostable engine (inspectable source) | ✅ | ✅ | ✅ | ✅ | ❌ closed binary |
-| Native graph store | ✅ Falkor + Memgraph | ❌ removed in v2 | ✅ | ✅ | 🟡 closed |
-| Bi-temporal (valid + transaction time) | ✅ | ❌ platform-only | ✅ | 🟡 | 🟡 |
-| Intent-aware writes (remember / forget / resolve) | ✅ 5 verbs | ❌ add-only | ❌ | ❌ | 🟡 managed |
-| Dedup + contradiction handling | ✅ vector + LLM + negation guard | 🟡 hash-only | ✅ | 🟡 id-only | 🟡 managed |
-| Reversible entity reconciliation + review UI | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Hierarchical + cross-user communities | ✅ Louvain L0/L1 | ❌ | 🟡 single-level | ❌ | ❌ |
-| Local cross-encoder reranker (default-on) | ✅ | ❌ | 🟡 optional | ❌ | 🟡 managed |
-| Zero-LLM read path | ✅ | ✅ | ✅ | 🟡 | ✅ |
-| Lossless backup / export / import | ✅ | 🟡 platform | 🟡 | 🟡 | 🟡 |
-| **.NET / C# native** | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Published SDKs | ✅ .NET (NuGet) + Python (PyPI) + TypeScript (npm) | ✅ Py + TS | 🟡 Py | 🟡 Py | ✅ TS + Py |
-| Framework integrations & connectors | ✅ MCP, plus 12 published first-party packages (8 npm · 3 PyPI · 1 NuGet) | ✅ | 🟡 | 🟡 Slack | ✅ Drive/Notion/… |
-| Managed cloud | 🟡 Cloud (coming) | ✅ | ❌ | ✅ | ✅ |
+| Graph-native storage | ✅ | ✅ | ✅ | 🟡 | ✅ |
+| Bi-temporal — valid and invalid time | ✅ | ❌ | ✅ | ❌ | 🟡 |
+| Contradiction detection | ✅ | ❌ | 🟡 | ❌ | ✅ |
+| Supersede rather than delete | ✅ | 🟡 | ✅ | 🟡 | ✅ |
+| Entity resolution | ✅ | 🟡 | ✅ | 🟡 | ✅ |
+| **Reversible merge — undo, and never re-auto-merge** | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Hybrid retrieval with RRF | ✅ | 🟡 | ✅ | 🟡 | ✅ |
+| Cross-encoder rerank | ✅ local, in the server | ❌ | ✅ | ❌ | ✅ |
+| Community detection | ✅ | 🟡 | ✅ | ❌ | 🟡 |
+| Managed cloud | 🟡 Cortadel Cloud (coming) | ✅ | ❌ | ✅ | ✅ |
 
-<sub>✅ first-class · 🟡 partial / optional / managed-only · ❌ not available. Competitors genuinely lead on **reach** — SDK breadth, framework integrations, connectors, and managed cloud — which Cortadel is actively closing. mem0 moved its graph store, temporal reasoning, and decay to its managed platform in OSS v2/v3; Supermemory's engine ships as a closed binary, so its engine cells reflect its public API contract, not inspectable code.</sub>
+<sub>✅ yes · 🟡 partial · ❌ no. Competitor cells come from a July 2026 survey — capabilities move, so re-verify before citing. Zep is represented by Graphiti, its memory engine, and Graphiti matches Cortadel on most rows. The reversible-merge row is the one nothing else in the survey offers; the last row is one most of the field wins.</sub>
 
 ## Who it's *for*
 
@@ -122,18 +119,18 @@ Give any MCP-capable agent (Claude, Cursor, your own) durable memory with **zero
 </td>
 <td width="33%" valign="top">
 
-### 🟣 I'm on .NET
+### 🧑‍💻 I write the app
 
-The agent-memory engine built **for your stack**. Install the typed SDK and you're three lines from remember + recall.
+Typed SDKs for **.NET, Python and TypeScript**, and twelve packages that plug into your agent framework's own memory interface.
 
-**[→ .NET SDK](docs/sdk-dotnet.md)**
+**[→ SDKs](#quick-start)** · **[→ Integrations](docs/integrations.md)**
 
 </td>
 <td width="33%" valign="top">
 
 ### 🖥️ I self-host
 
-Your memory, your box. **One container**, a graph DB, and an embedding provider — no managed cloud required.
+Your memory, your box. **One container**, a graph DB, and your own embedding and LLM endpoints — no managed cloud required.
 
 **[→ Self-hosting](docs/self-hosting.md)**
 
@@ -148,18 +145,29 @@ Two ways to get a `base_url` to point everything below at:
 **Hosted** — skip running anything; use the live service at `https://app.cortadel.ai` and get an
 API key from its dashboard.
 
-**Self-hosted · 1 · Run the server.** The fastest path is the **batteries-included** compose — graph DB, embeddings, and an LLM all bundled, running on CPU (no GPU needed):
+**Self-hosted · 1 · Run the server.** The fastest path is the **batteries-included** compose — graph DB, embeddings, and an LLM all bundled, running on CPU (no GPU needed; the first run downloads several GB of models):
 
 ```bash
 curl -O https://raw.githubusercontent.com/cortadel/cortadel/main/docker-compose.yml
 docker compose up   # dashboard http://localhost:3001 · REST /api/v1 · MCP /mcp/{client}
 ```
 
-Or just the server (bring your own graph DB + providers — see [Self-hosting](docs/self-hosting.md)):
+Or just the server, with your own graph store and model endpoints. The server needs a graph database, an embedding endpoint and an LLM endpoint, and it ships no embedding model of its own. With FalkorDB and Ollama already running on the host:
 
 ```bash
-docker run -p 3001:3001 ghcr.io/cortadel/cortadel:latest
+docker run -p 3001:3001 --add-host=host.docker.internal:host-gateway \
+  -e CORTADEL_FalkorDb__Host=host.docker.internal:6379 \
+  -e CORTADEL_Embedding__Provider=ollama \
+  -e CORTADEL_Embedding__Ollama__Endpoint=http://host.docker.internal:11434/v1 \
+  -e CORTADEL_Embedding__Ollama__Model=snowflake-arctic-embed2 \
+  -e CORTADEL_Llm__LmStudioEndpoint=http://host.docker.internal:11434/v1 \
+  -e CORTADEL_Llm__LmStudioModel=your-chat-model \
+  ghcr.io/cortadel/cortadel:latest
 ```
+
+Every key is in [Self-hosting](docs/self-hosting.md).
+
+> ⚠️ **Auth is off by default on a self-hosted container.** With no auth secret set, every REST and MCP route answers unauthenticated. Set `CORTADEL_Auth__Secret` and mint a key before the server is reachable from anywhere but localhost — see [Authentication](docs/authentication.md).
 
 **2 · Connect an agent (no code)** — point any MCP client at `<base_url>/mcp/claude`, e.g.
 self-hosted:
@@ -246,7 +254,8 @@ Full walkthrough: [Getting started](docs/getting-started.md) · [Python SDK refe
 
 One Streamable-HTTP endpoint — `<base_url>/mcp/{clientName}`, where `<base_url>` is
 either the hosted service (`https://app.cortadel.ai`) or your own self-hosted origin
-(`http://localhost:3001` below):
+(`http://localhost:3001` below). There is no `/sse` sub-path and no user segment: `{clientName}`
+becomes the memory's app name, and the API key identifies the user.
 
 ```json
 {
@@ -263,9 +272,9 @@ either the hosted service (`https://app.cortadel.ai`) or your own self-hosted or
 | Tool | What it does |
 |---|---|
 | `add_memories` | Store memories (intent-aware: remember / forget / resolve). Items are auto-classified — plain text, a `"role: content"` conversation turn distilled into atomic facts, or an image URL / data-URI / base64. |
-| `search_memory` | Hybrid search (BM25 + vector + RRF, optional rerank) or chronological browse. Procedural queries inline the top learned skill as `primary_skill`. |
+| `search_memory` | Hybrid recall (full-text + vector + RRF, reranked), or chronological browse when the query is omitted. `detail: "headline"` scans cheaply and `ids` then expands the chosen memories without a second search; `context=true` returns a token-budgeted, cited context pack instead of rows; `as_of` answers what was true at a past instant. Procedural queries inline the top learned skill as `primary_skill`. |
 
-Two tools only. Entity reconciliation is REST, not MCP: `/api/v1/entities/reconcile`.
+Two tools only, and no MCP resources or prompts. Tool results are compact text; programmatic consumers use the REST API. Entity reconciliation is REST, not MCP: `/api/v1/entities/reconcile`.
 
 Works with **Claude Desktop · Cursor · Windsurf · VS Code · Claude Code** and any MCP-aware client. See [MCP integration](docs/mcp.md).
 
@@ -294,28 +303,39 @@ All twelve are **published at `0.1.0`** — eight on npm, three on PyPI, one on 
 
 ## How it *works*
 
-Expensive work happens once, at write time. Reads stay fast and LLM-free.
+Expensive work happens once, at write time. Reads stay LLM-free.
 
 ```mermaid
 flowchart LR
-  subgraph Write["Write path (async, off the request)"]
+  subgraph Write["Write path"]
     A[Text / conversation] --> B[Classify intent]
-    B --> C[Dedup + contradiction check]
-    C --> D[(Temporal graph)]
-    D -.-> E[Extract entities & relations]
-    E --> F[Communities + reconciliation]
+    B --> C[Find near-duplicates]
+    C --> D[Adjudicate: duplicate / supersedes / contradiction / different]
+    D --> E[(Temporal graph)]
+    E -.-> F[Extract entities & relations]
+    F -.-> G[Communities + reconciliation]
   end
 ```
 
 ```mermaid
 flowchart LR
   subgraph Read["Read path (zero LLM calls)"]
-    Q[Query] --> V[BM25 + vector]
+    Q[Query] --> V[Full-text + vector]
     V --> R[RRF fusion]
     R --> X[Cross-encoder rerank]
-    X --> Y[Ranked memories]
+    X --> Y[Ranked memories or a context pack]
   end
 ```
+
+The dotted steps run in the background, so a write returns before extraction finishes.
+
+## What's not true *yet*
+
+- **The server is closed source.** It ships as a prebuilt image: there is no server source to read, audit or build, and configuration through environment variables is the only lever. This repository — SDKs, integrations, plugin, docs — is what is open.
+- **Auth is off by default** on the self-hosted container. Turn it on before exposing the server.
+- **Two MCP channels need a server flag.** The image channel of `add_memories` answers "not enabled" until `CORTADEL_Multimodal__Enabled` is set, and learned skills stay out of `search_memory` until `CORTADEL_SKILL_ARM` is set. Context packs need no flag.
+- **The benchmarks ran on FalkorDB.** Memgraph is supported and a config change away, but we publish no numbers for it, and no claim that one graph engine is faster than the other.
+- **No SSO and one admin role.** When auth is on, a single admin role gates the operator routes; there is no OIDC or SAML sign-in.
 
 ## What's in this repo
 
@@ -345,11 +365,11 @@ flowchart LR
 
 ## Licensing
 
-- **This repo** — SDK, docs, and examples — is **Apache-2.0**. Use it freely.
-- **The Cortadel server** (engine + dashboard container) is **free to self-host for personal and development use**; a **commercial license** is required for business use. Managed **Cortadel Cloud** is coming — see [cortadel.ai](https://cortadel.ai).
+- **This repo** — SDKs, integrations, plugin, docs, and examples — is **Apache-2.0**. Use it freely.
+- **The Cortadel server** (engine + dashboard container) is closed source and **free to self-host for personal and development use**; a **commercial license** is required for business use. FalkorDB and Memgraph come under their own licences. Managed **Cortadel Cloud** is coming — see [cortadel.ai](https://cortadel.ai).
 
 ---
 
 <div align="center">
-<sub>Built with .NET 10 · Apache-2.0 SDK · <a href="https://cortadel.ai">cortadel.ai</a></sub>
+<sub>Apache-2.0 SDKs, integrations and docs · closed-source server · <a href="https://cortadel.ai">cortadel.ai</a></sub>
 </div>

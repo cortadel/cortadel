@@ -30,7 +30,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { CortadelClient } from "../src/client.js";
 
-// Every user id in this suite is test-scoped. Never "serhii" or any other real identity — this
+// Every user id in this suite is test-scoped. Never a real person's identity — this
 // suite writes real data to whatever server CORTADEL_CONFORMANCE_URL points at, and "e2e-*" is the
 // project-wide convention marking data as disposable test/E2E data.
 const USER = "e2e-ts-sdk-conformance";

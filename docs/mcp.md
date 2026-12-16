@@ -42,7 +42,9 @@ Same credentials as REST (see [Authentication](authentication.md)). Pass the key
 determines which user's memories the connection sees — there is no user id in the URL to disagree
 with it. When auth is disabled, no credentials are needed.
 
-Optional per-connection scoping: send a `Project` header to scope a connection to a project.
+Optional per-connection scoping: send a `Project` header to scope a connection to a project (for
+example `"Project": "${workspaceFolderBasename}"` in VS Code). A `project` argument on a tool call
+overrides the header for that call.
 
 ## Tools
 
@@ -64,6 +66,47 @@ Where the folded tools went:
 | `reconcile_memories` · `reconcile_status` · `list_merge_suggestions` | Not MCP tools. Entity reconciliation is REST only: `POST`/`GET`/`DELETE /api/v1/entities/reconcile`, `GET /api/v1/entities/suggestions`. |
 
 Tools only — the server exposes no MCP resources or prompts.
+
+### What `search_memory` can return
+
+A plain call returns ranked rows. The same tool also covers:
+
+| You want | Pass |
+|---|---|
+| A cheap scan, then the full text of a few hits | `detail: "headline"`, then call again with `ids: [...]` to expand the chosen memories. No second search runs. `detail` is `headline`, `summary` or `full` (the default). |
+| A ready-made context block instead of rows | `context: true` with a query. Returns a token-bounded, cited pack of entities, live triples and claims. Read-side and zero-LLM; the REST equivalent is `POST /api/v1/context`. |
+| What was true at a past moment | `as_of` (ISO-8601). Rows valid at that instant are returned, including ones superseded since. |
+| Only what was recorded in a window | `created_after` / `created_before`. These filter on when a memory was recorded, not on when it was true. |
+| A bounded answer | `token_budget`. The ranked list is trimmed to an estimated token ceiling, lowest-ranked first. |
+| To browse instead of search | Omit `query`. Page with the previous response's `next_cursor`. |
+
+### What `add_memories` understands
+
+Items are plain strings, and the phrasing carries the intent:
+
+- `forget that X` invalidates the matching memory, `still relevant: X` refreshes one, and
+  `resolved: X` archives a completed item. Anything else is classified by the server.
+- `forget [id:ABC123]` retracts one exact record. When a description matches only part of a longer
+  record, nothing is retracted and the reply asks for that exact-id form.
+- `undo forget [id:ABC123]` restores a record you forgot.
+- `idempotency_key` lets a retry of the same payload replay the original result instead of storing
+  twice.
+
+### Reading a result
+
+Tool results are compact text: a summary line, any warning lines, one column legend, then a header
+and a content block per record. There is no JSON mode — programmatic consumers use the REST API.
+Read the warning lines before trusting a result: they name a recall arm or a write stage that
+failed open, so the answer may be incomplete.
+
+### Two channels need a server flag
+
+The image channel of `add_memories` answers "not enabled" until `CORTADEL_Multimodal__Enabled` is
+set on the server, and learned skills stay out of `search_memory` until `CORTADEL_SKILL_ARM` is
+set. Context packs need no flag.
+
+The tool descriptions your own server returns from `tools/list` are the reference for the version
+you are running.
 
 ## Client configuration
 
