@@ -9,10 +9,15 @@ of these rules to keep in sync.
 `cortadel/cortadel` is Cortadel's **open extension surface**: three published SDKs, a Claude
 Code/Codex plugin, an agent skill, and the docs/website that describe them — all Apache-2.0. The
 Cortadel **server** (the memory engine + dashboard, a bi-temporal graph store over FalkorDB or
-Memgraph) is a separate, closed-core container image (`ghcr.io/cortadel/cortadel`) built from a
+Memgraph) is a separate, closed-source container image (`ghcr.io/cortadel/cortadel`) built from a
 private repo; **its source does not live here**. `spec/openapi.json`, the contract every SDK is
 generated from, is produced by that private repo and synced in — see "Never hand-edit these"
 below.
+
+Public copy describes what the server does and how to run it, never how it is built: no server
+framework, language or runtime names, no server source paths or class names, and the `CORTADEL_`
+configuration prefix only. (The SDKs' and integrations' own target frameworks are a different
+matter — a user needs those.)
 
 Two ways to get a running server to point the SDKs/plugin at: the hosted service at
 `https://app.cortadel.ai`, or self-host the container (`docker compose up` from the repo root, or
@@ -22,9 +27,9 @@ Two ways to get a running server to point the SDKs/plugin at: the hosted service
 
 | Path | What |
 |---|---|
-| `sdk/dotnet/` | `Cortadel.Sdk` (NuGet, `1.0.0`) — hand-written facade (`CortadelClient.cs`, `Models.cs`) over a Kiota-generated transport in `Generated/`. Tests in the sibling `Cortadel.Sdk.Tests` / `Cortadel.Sdk.Conformance` projects. |
+| `sdk/dotnet/` | `Cortadel.Sdk` (NuGet, `1.2.0`) — hand-written facade (`CortadelClient.cs`, `Models.cs`) over a Kiota-generated transport in `Generated/`. Tests in the sibling `Cortadel.Sdk.Tests` / `Cortadel.Sdk.Conformance` projects. |
 | `sdk/typescript/` | `@cortadel/sdk` (npm, `1.2.0`) — facade in `src/client.ts` + `src/models.ts` over `src/generated/`. Unit tests in `test/`, conformance in `conformance/`. |
-| `sdk/python/` | `cortadel` (PyPI, `1.0.0`) — facade in `cortadel/client.py` (async) and `cortadel/sync_client.py` (blocking) over `cortadel/_generated/`. Unit tests in `tests/`, conformance in `conformance/`. |
+| `sdk/python/` | `cortadel` (PyPI, `1.2.0`) — facade in `cortadel/client.py` (async) and `cortadel/sync_client.py` (blocking) over `cortadel/_generated/`. Unit tests in `tests/`, conformance in `conformance/`. |
 | `spec/openapi.json` | The REST contract every SDK generates from. **Synced from a private repo — do not edit.** |
 | `packaging/` | `plugin.metadata.json` (hand-written source of truth for the plugin's identity + config) and `generate.mjs` (the only writer of the plugin/marketplace manifests). See "Never hand-edit these". |
 | `cortadel-plugin/` | The packaged `cortadel-memory` plugin — Claude Code hooks + inline MCP server + the `cortadel` skill (`skills/cortadel/`); Codex gets the skill only. |
@@ -41,7 +46,7 @@ Two ways to get a running server to point the SDKs/plugin at: the hosted service
 | `sdk/dotnet/Cortadel.Sdk/Generated/` | Kiota, from `spec/openapi.json` | `dotnet tool restore && dotnet tool run kiota generate -l CSharp -c CortadelApiClient -n Cortadel.Sdk.Generated -d ./spec/openapi.json -o ./sdk/dotnet/Cortadel.Sdk/Generated --exclude-backward-compatible --type-access-modifier Internal --clean-output` |
 | `sdk/typescript/src/generated/` | Kiota | `dotnet tool run kiota generate -l typescript -c CortadelApiClient -d ./spec/openapi.json -o ./sdk/typescript/src/generated --exclude-backward-compatible -m application/json --clean-output` |
 | `sdk/python/cortadel/_generated/` | Kiota | `dotnet tool run kiota generate -l python -c CortadelApiClient -n cortadel._generated -d ./spec/openapi.json -o ./sdk/python/cortadel/_generated --exclude-backward-compatible -m application/json --clean-output` |
-| `spec/openapi.json` | The private server repo's `scripts/sync-openapi.sh` | Not run from here — resync from that repo. |
+| `spec/openapi.json` | The private server repo's sync script | Not run from here — resync from that repo. |
 | `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `cortadel-plugin/.claude-plugin/plugin.json`, `cortadel-plugin/.codex-plugin/plugin.json` | `packaging/generate.mjs`, from `packaging/plugin.metadata.json` | `node packaging/generate.mjs` |
 
 Every one of these is CI-gated with `git status --porcelain --untracked-files=all` against the
@@ -141,7 +146,7 @@ weekly schedule or manual dispatch — it pulls ~9.6 GB of models, too slow/expe
 
 **Every conformance test's `userId`/`user_id` uses the `e2e-*` prefix** (e.g.
 `e2e-py-sdk-conformance`, `e2e-ts-sdk-conformance`) — this is the project-wide convention marking
-data as disposable test/E2E data. **Never use `serhii` or any other real identity** in test data;
+data as disposable test/E2E data. **Never use a real person's identity** in test data;
 these suites write real data to whatever server `CORTADEL_CONFORMANCE_URL` points at.
 
 ## Releasing — tag prefixes, and what each registry actually uses

@@ -3,13 +3,11 @@ name: TypeScript SDK
 # Gates the TypeScript SDK: install + typecheck + unit tests + build, a check that the committed
 # Kiota client hasn't drifted from spec/openapi.json, and a conformance suite run against a real
 # server. Mirrors .github/workflows/dotnet.yml job-for-job; provisioning below is reused verbatim
-# from that file rather than re-derived, per .superpowers/sdd/2026-08-11-dotnet-sdk-leg's hard-won
-# findings and this leg's own task-4/5/6 report
-# (C:\Users\Selet\source\repos\memforge\.superpowers\sdd\2026-08-11-typescript-sdk-leg\task-4-6-report.md).
+# from that file rather than re-derived.
 #
 # The conformance gate is split into two tiers because a bare `ghcr.io/cortadel/cortadel:latest`
 # container needs a reachable Memgraph just to answer /api/health, and needs a *working* LLM +
-# embedding provider (Ollama, ~9.6 GB of models) for anything that writes. HealthController returns
+# embedding provider (Ollama, ~9.6 GB of models) for anything that writes. The health endpoint returns
 # 503 (not 200) whenever the database or embedding check fails, so a bare `curl -f` wait-loop cannot
 # work — see conformance-base's health-gate step below.
 #
@@ -225,23 +223,23 @@ jobs:
           docker logs memgraph
           exit 1
 
-      # Deliberately no MEMFORGE_Llm__*/MEMFORGE_Embedding__* — the base tier's provisioning
-      # requirement is "no LLM provider, no embedding provider". MEMFORGE_Auth__Secret is left
+      # Deliberately no CORTADEL_Llm__*/CORTADEL_Embedding__* — the base tier's provisioning
+      # requirement is "no LLM provider, no embedding provider". CORTADEL_Auth__Secret is left
       # unset (empty = open), matching docker-compose.yml's own local-dev default.
       - name: Start Cortadel
         run: |
           docker run -d --name cortadel --network cortadel-ci -p 3001:3001 \
-            -e MEMFORGE_Database__Provider=memgraph \
-            -e MEMFORGE_Memgraph__Url=bolt://memgraph:7687 \
+            -e CORTADEL_Database__Provider=memgraph \
+            -e CORTADEL_Memgraph__Url=bolt://memgraph:7687 \
             ghcr.io/cortadel/cortadel:latest
 
-      # HealthController legitimately returns 503 here — there is no embedding provider — and the
+      # The health endpoint legitimately returns 503 here — there is no embedding provider — and the
       # conformance suite's health() test asserts `ok | degraded` for exactly this reason. A bare
       # `curl -f` wait-loop would treat that 503 as failure and burn its full timeout without a
       # single test ever running.
       #
       # But status-code-only gating (200 or 503, accept-any-503) is exactly as blind as `curl -f` in
-      # the other direction: 503 is *also* what HealthController returns when the database check
+      # the other direction: 503 is *also* what the health endpoint returns when the database check
       # fails. dotnet.yml's own conformance-base job proved this the hard way on its first real run:
       # the gate accepted a 503 whose body had checks.memgraph.ok=false from the very first
       # response, Cortadel came up regardless, and every DB-touching test then failed with the

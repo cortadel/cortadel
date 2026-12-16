@@ -4,7 +4,7 @@ How Cortadel turns raw text into a queryable graph, and why reads never touch an
 
 ## One Container, One Port
 
-The server is a single .NET 10 process (per `docs/self-hosting.md`) that serves the REST API, the
+The server is a single process (per `docs/self-hosting.md`) that serves the REST API, the
 MCP endpoint, Swagger, and the dashboard on `:3001`, backed by one of two pluggable graph
 databases — **FalkorDB** or **Memgraph**. Three external dependencies are required (none of them
 bundled unless you use the batteries-included `docker-compose.yml`): a graph database, an
@@ -26,11 +26,10 @@ stored, before extraction runs.
 
 ### Intent Classification
 
-Plain-language text is classified into an intent rather than always appending. The repo's
-comparison table (`README.md`) advertises **five verbs**: **store**, **invalidate**, **delete**
-(entity), **touch**, and **resolve** — so "I moved to Berlin" stores a fact, while "forget my old
-address" or "the bug is resolved" mutate the graph instead of leaving a stale fact next to a new
-one.
+Plain-language text is classified into an intent rather than always appending. `README.md` names
+**five verbs**: **store**, **invalidate**, **delete** (entity), **touch**, and **resolve** — so
+"I moved to Berlin" stores a fact, while "forget my old address" or "the bug is resolved" mutate
+the graph instead of leaving a stale fact next to a new one.
 
 The `event` field on `Memories_Create`'s and `Memories_FromConversation`'s responses surfaces which
 branch fired. `spec/openapi.json` names three literal values directly in its schema descriptions —
@@ -42,10 +41,10 @@ a *new* memory was created; `SKIP_DUPLICATE` is also a normal, successful outcom
 
 ### Deduplication
 
-Per the repo's own capability comparison (`README.md`): dedup is **vector + LLM verdict + negation
-guard** — not a hash or a blind cosine cutoff. A vector-similar candidate gets an LLM judgment
-rather than an automatic merge, and a negation guard exists specifically so that semantically
-similar-but-opposite facts (e.g., a preference and its negation) don't collapse into one memory.
+Per `README.md`: dedup is **vector + LLM verdict + negation guard** — not a hash or a blind cosine
+cutoff. A vector-similar candidate gets an LLM judgment rather than an automatic merge, and a
+negation guard exists specifically so that semantically similar-but-opposite facts (e.g., a
+preference and its negation) don't collapse into one memory.
 
 ### Entity Reconciliation
 
@@ -53,7 +52,7 @@ A separate, later-stage process merges duplicate entities and supersedes stale o
 described as **reversible and human-in-the-loop** (`README.md`) — an LLM judge proposes merges,
 some are auto-approved, and the rest sit in a review queue. This is driven over **REST**, not MCP —
 it was exposed as three MCP tools until 2026-08-21, when the MCP surface was folded to two.
-`EntitiesController` (`[Route("api/v1/entities")]`) carries the routes: `POST`/`GET`/`DELETE
+The routes live under `/api/v1/entities`: `POST`/`GET`/`DELETE
 /api/v1/entities/reconcile` to start, poll and cancel a run, `GET /api/v1/entities/suggestions` to
 review the queue, `POST /api/v1/entities/suggestions/{id}/approve|reject` to act on one, and
 `POST /api/v1/entities/merges/{loserId}/unmerge` to reverse a merge. The plugin's `reconcile` skill
@@ -103,9 +102,9 @@ one endpoint with a mode switch:
 
 ## Graph Providers
 
-`Database:Provider` selects `falkordb` (the recommended default per `docs/self-hosting.md`) or
-`memgraph`. Memgraph needs `--experimental-enabled=text-search` enabled for its BM25 full-text
-search. Both backends are wired behind the same REST/MCP surface — nothing about the public
+`Database:Provider` selects `falkordb` (the image's default, per `docs/self-hosting.md`) or
+`memgraph`. Memgraph needs version 3.6 or later for full-text search, and no startup flag. Both
+backends are wired behind the same REST/MCP surface — nothing about the public
 contract in `spec/openapi.json` changes based on which one is running underneath, except that the
 health response's dependency-check key is always literally `"memgraph"` regardless of the actual
 provider (see `references/api-reference.md`).
@@ -150,7 +149,7 @@ Read (synchronous, zero LLM calls unless expand_query is set):
 
 ## What's Not in the Public Contract
 
-Communities (hierarchical Louvain clustering, per `README.md`'s comparison table) and the dashboard
+Communities (hierarchical community detection over the entity graph) and the dashboard
 UI are part of the product but have no corresponding operation in `spec/openapi.json`. If you're
 integrating purely against a typed SDK, treat those as out of reach.
 

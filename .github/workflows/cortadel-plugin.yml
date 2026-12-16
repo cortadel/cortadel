@@ -1,19 +1,12 @@
 name: Cortadel plugin
 
-# Runs the zero-dependency Claude Code / Codex plugin's node:test suite. The plugin moved here
-# from the private engine repo's own ci.yml `plugin` job (memforge chore/move-claude-code-plugin)
-# as part of open-sourcing it under a `clients` container directory (rebranded memforge-memory ->
-# cortadel-memory, MEMFORGE_* -> CORTADEL_* env vars), was renamed a second time from
-# claude-code-plugin/ to cortadel-plugin/ within that container (this workflow's own former
-# filename, claude-code-plugin.yml) once the plugin started shipping Codex packaging too, and was
-# promoted a third time straight to the repo root (cortadel-plugin/, container removed) once it
-# was that container's only member — see packaging/plugin.metadata.json and
-# .github/workflows/plugin-packaging.yml, which own generating and validating the manifests this
-# suite's fixtures assume already exist.
+# Runs the zero-dependency Claude Code / Codex plugin's node:test suite. See
+# packaging/plugin.metadata.json and .github/workflows/plugin-packaging.yml, which own generating
+# and validating the manifests this suite's fixtures assume already exist.
 #
 # No install step: the plugin has zero dependencies by design (Node 18+ built-in fetch, ESM), so
-# `node --test` runs directly against the checked-out scripts. Node 26 matches the private repo's
-# own job (and the plugin's package-free floor); this is deliberately its own workflow file, not a
+# `node --test` runs directly against the checked-out scripts. Node 26 matches the rest of this
+# repo's CI; this is deliberately its own workflow file, not a
 # job folded into another one — see the concurrency note below.
 #
 # Its own literal concurrency group, not github.job: that context is only populated inside a job's

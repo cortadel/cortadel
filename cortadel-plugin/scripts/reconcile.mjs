@@ -4,8 +4,8 @@
 // Why this is a script rather than MCP tool calls in the skill's prose: reconciliation used to be
 // exposed as three MCP tools (reconcile_memories, reconcile_status, list_merge_suggestions). They
 // were folded on 2026-08-21 — the server's MCP surface is now exactly two tools (add_memories,
-// search_memory), enforced by McpSurfaceTests. Reconciliation survives only as REST, on
-// EntitiesController. The skill therefore cannot call it as a tool, and a skill's own shell cannot
+// search_memory). Reconciliation survives only as REST, under /api/v1/entities. The skill
+// therefore cannot call it as a tool, and a skill's own shell cannot
 // see the CLAUDE_PLUGIN_OPTION_* env vars, so it needs a script that resolves the installed config
 // the way doctor.mjs does.
 //

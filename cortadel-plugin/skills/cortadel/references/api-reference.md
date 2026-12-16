@@ -224,7 +224,7 @@ parsing:
 `code` is a short machine-readable string (e.g. `not_found`, `validation_error`,
 `internal_error`); `detail` carries a stack trace only outside production.
 
-**`ValidationProblemDetails`** (standard ASP.NET Core problem-details shape, used for 400 on every
+**`ValidationProblemDetails`** (standard RFC 9457 problem-details shape, used for 400 on every
 operation except `Memories_Get`):
 
 ```json

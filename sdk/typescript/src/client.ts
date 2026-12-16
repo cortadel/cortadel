@@ -110,7 +110,7 @@ function flattenFieldError(value: unknown): string {
 
 /**
  * A model-state 400 carries field-level errors in `ValidationProblemDetails.errors` (an open
- * ASP.NET Core ModelState map that lands in Kiota's `additionalData` bag since it has no declared
+ * field-to-messages map that lands in Kiota's `additionalData` bag since it has no declared
  * properties). Fold them into the message instead of discarding them — the .NET leg's original
  * opaque "An error occurred" was a documented complaint.
  */

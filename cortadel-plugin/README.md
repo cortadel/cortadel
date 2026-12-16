@@ -1,8 +1,8 @@
 # cortadel-memory — Claude Code & Codex plugin
 
-Ambient [Cortadel](../../README.md) memory, packaged once and generated for two hosts from a
-single metadata source ([`packaging/plugin.metadata.json`](../../packaging/plugin.metadata.json)
-+ [`packaging/generate.mjs`](../../packaging/generate.mjs)):
+Ambient [Cortadel](../README.md) memory, packaged once and generated for two hosts from a
+single metadata source ([`packaging/plugin.metadata.json`](../packaging/plugin.metadata.json)
++ [`packaging/generate.mjs`](../packaging/generate.mjs)):
 
 | Host | What's included |
 | --- | --- |
@@ -11,7 +11,7 @@ single metadata source ([`packaging/plugin.metadata.json`](../../packaging/plugi
 
 **The plugin is enabled by default as soon as it's installed and configured** — see
 [Privacy](#privacy) before pointing it at a server. Full walkthrough, troubleshooting, and the
-data-flow statement: [`docs/plugin.md`](../../docs/plugin.md).
+data-flow statement: [`docs/plugin.md`](../docs/plugin.md).
 
 ## Hooks (Claude Code)
 
@@ -39,8 +39,8 @@ install end to end.
 /plugin install cortadel-memory@cortadel
 ```
 
-Reads the repo-root [`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json)
-(Codex: [`.agents/plugins/marketplace.json`](../../.agents/plugins/marketplace.json)), which
+Reads the repo-root [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json)
+(Codex: [`.agents/plugins/marketplace.json`](../.agents/plugins/marketplace.json)), which
 points at this directory. Claude Code prompts for the four `userConfig` values below on install.
 
 ### Trial run (no install)
@@ -57,7 +57,7 @@ setup.
 ## Configuration
 
 Four `userConfig` options (declared once in
-[`packaging/plugin.metadata.json`](../../packaging/plugin.metadata.json)), each readable two
+[`packaging/plugin.metadata.json`](../packaging/plugin.metadata.json)), each readable two
 ways — `CLAUDE_PLUGIN_OPTION_<KEY>` (Claude Code, once installed from the marketplace) always
 wins over the matching `CORTADEL_*` environment variable (the `--plugin-dir` dev flow or any
 manual run). Missing **any** of the first three leaves all hooks silent no-ops:
@@ -66,7 +66,7 @@ manual run). Missing **any** of the first three leaves all hooks silent no-ops:
 | --- | --- | --- | --- | --- |
 | `base_url` | `CLAUDE_PLUGIN_OPTION_BASE_URL` | `CORTADEL_URL` | yes | Base URL the **hooks** use for REST. Defaults to the hosted service, `https://app.cortadel.ai`; point it at your own origin (e.g. `http://localhost:3001`) to self-host. No trailing slash. The inline MCP server is pinned to `https://app.cortadel.ai/mcp/claude` and does not follow this — Claude Desktop and claude.ai copy the MCP url verbatim without substituting plugin options, so it cannot be templated. Self-hosting means adding your own MCP server too; `doctor` warns when the two disagree. |
 | `user_id` | `CLAUDE_PLUGIN_OPTION_USER_ID` | `CORTADEL_USER_ID` | yes | The user id the key was minted for. Used in the hooks' REST payloads only; the MCP URL has no user segment. Set it to the key's user — the server overrides a mismatch either way (403 on a query-string id, a silent rescope in a request body), so a wrong value fails quietly. |
-| `api_key` | `CLAUDE_PLUGIN_OPTION_API_KEY` | `CORTADEL_API_KEY` | yes | API key for your user. **Hosted**: the `https://app.cortadel.ai` dashboard issues keys. **Self-hosted**: mint one on the server: `dotnet Cortadel.Api.dll mint-key <user>` (in Docker: `docker exec <container> dotnet Cortadel.Api.dll mint-key <user>`). |
+| `api_key` | `CLAUDE_PLUGIN_OPTION_API_KEY` | `CORTADEL_API_KEY` | yes | API key for your user. **Hosted**: the `https://app.cortadel.ai` dashboard issues keys. **Self-hosted**: mint one with the server image and your auth secret: `docker run --rm -e CORTADEL_Auth__Secret=your-secret ghcr.io/cortadel/cortadel mint-key your-user`. |
 | `client_name` | `CLAUDE_PLUGIN_OPTION_CLIENT_NAME` | `CORTADEL_CLIENT_NAME` | no (default `claude`) | The sole MCP `{clientName}` path segment, and the `app_name` `UserPromptSubmit` sends on *search* requests — which the spec defines as "application name for access logging". It does **not** filter results, and it is **not** stamped on captured memories: `AddConversationRequest` has no `app_name` field. |
 
 `scripts/lib.mjs`'s `cfg()`/`readOption()` implements this precedence.
@@ -80,7 +80,7 @@ of install method):
 | `CORTADEL_RECALL_MIN_SCORE` | `0` (no floor) | Drop injected memories scoring below this. Search always returns its top *k* however weak the match, so at the default a prompt with nothing relevant still gets the *k* least-irrelevant memories injected every turn. RRF scores run roughly 0.3–0.8; `0.4` is a reasonable first try. Unscored results are never dropped. |
 | `CORTADEL_HOOKS_LOG` | unset | Path to a file each hook appends one JSON line to per invocation, recording its outcome (`stored`/`no-facts`/`injected`/`error`/`skip`) plus the status code or guard reason. **The only way to tell a healthy install from a broken one** — see [Diagnostics](#diagnostics). Records outcomes and counts only: never prompt text, memory content, or the API key. |
 | `CORTADEL_MIN_PROMPT_CHARS` | `10` | Prompts shorter than this are skipped (also skipped: `/` slash commands and `!` shell prompts) |
-| `CORTADEL_RECALL_RERANK` | unset | **Only set this (`cross_encoder`) on deployments with the GPU rerank endpoint** (`MEMFORGE_Rerank__HttpEndpoint`, a server-side setting). Unset = raw RRF, ~1 s p50. CPU cross-encoder rerank takes 6–10 s and must never run on the prompt path. |
+| `CORTADEL_RECALL_RERANK` | unset | **Only set this (`cross_encoder`) on deployments with the GPU rerank endpoint** (`CORTADEL_Rerank__HttpEndpoint`, a server-side setting). Unset = raw RRF, ~1 s p50. CPU cross-encoder rerank takes 6–10 s and must never run on the prompt path. |
 | `CORTADEL_CAPTURE_MAX_CHARS` | `16000` | Char cap for the captured exchange (user side capped at 4000 of it) |
 | `CORTADEL_HOOKS_DISABLE` | unset | Set to `1` to disable all three hooks without uninstalling |
 
@@ -144,7 +144,7 @@ without it.
 sends **every prompt you type** (first 4000 chars) to your Cortadel server as a search query, and
 `Stop` sends the final exchange of each session for fact extraction. Point the plugin only at a
 server you trust with that content. To pause everything, set `CORTADEL_HOOKS_DISABLE=1`. Full
-statement: [`docs/plugin.md#data-flow--privacy`](../../docs/plugin.md#data-flow--privacy).
+statement: [`docs/plugin.md#data-flow--privacy`](../docs/plugin.md#data-flow--privacy).
 
 ## Troubleshooting
 
@@ -188,4 +188,4 @@ use `node --test "cortadel-plugin/test/*.test.mjs"` locally.)
 Tests spawn the real hook scripts against an ephemeral `node:http` stub and
 assert the wire contract plus every fail-open path. Packaging-level tests (the generator, the
 generated manifests, and the metadata↔env-var contract) live in
-[`packaging/test/`](../../packaging/test) — run with `node --test packaging/test/`.
+[`packaging/test/`](../packaging/test) — run with `node --test packaging/test/`.

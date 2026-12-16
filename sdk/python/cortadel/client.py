@@ -197,8 +197,8 @@ def _translate(e: APIError) -> CortadelError:
     ``APIError`` (every Kiota-generated error schema is, in every language), so this dispatches on
     the most specific type first rather than needing separate ``except`` clauses per schema."""
     if isinstance(e, ValidationProblemDetails):
-        # A model-state 400 carries field-level errors in `errors` (an open ASP.NET Core
-        # ModelState map with no declared properties — everything lands in `errors.additional_data`
+        # A model-state 400 carries field-level errors in `errors` (an open
+        # field-to-messages map with no declared properties — everything lands in `errors.additional_data`
         # since ValidationProblemDetails_errors is an AdditionalDataHolder). Fold them into the
         # message instead of discarding them, matching the .NET/TypeScript legs' own fix for this.
         base = e.detail or e.title or "Validation failed."

@@ -262,7 +262,7 @@ public sealed class CortadelClient : IDisposable
         // transport-level ResponseStatusCode (inherited from ApiException) is always populated.
         // This must filter on the ApiException base, not the generated ErrorResponse subtype: when
         // the 404 body can't be deserialized into ErrorResponse at all (e.g. an empty body with no
-        // Content-Type - exactly what ASP.NET Core returns for an unmatched route), Kiota still
+        // Content-Type - exactly what the server returns for an unmatched route), Kiota still
         // throws an ApiException with the real ResponseStatusCode, just not the ErrorResponse subtype.
         catch (ApiException e) when (e.ResponseStatusCode == 404)
         {
@@ -426,7 +426,7 @@ public sealed class CortadelClient : IDisposable
 
     /// <summary>
     /// A model-state 400 carries field-level errors in <see cref="GM.ValidationProblemDetails.Errors"/>
-    /// (an open ASP.NET Core ModelState map with no declared properties - everything lands in its
+    /// (an open field-to-messages map with no declared properties - everything lands in its
     /// AdditionalData bag as Kiota Untyped* nodes). Fold them into the message instead of
     /// discarding them, since the old client's opaque "An error occurred" was a documented complaint.
     /// </summary>

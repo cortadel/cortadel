@@ -2,8 +2,7 @@
 # Supply-chain sanity check over the PR's own diff — see .github/workflows/pr.yml's
 # supply-chain-diff job, which is the only caller in CI. Split into its own script (rather than an
 # inline `run:` block) specifically so it can be exercised locally against two arbitrary git refs
-# without needing a real pull_request event — see .superpowers/sdd's pr-gate report for the
-# deliberate-desync proof this was run against before being wired into pr.yml.
+# without needing a real pull_request event.
 #
 # Deliberately operates on `git diff`, not a full checkout-and-scan of the PR head: it only flags
 # lines the PR itself *adds* (a `+` line in unified diff), never pre-existing content already on

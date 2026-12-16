@@ -69,7 +69,7 @@ from cortadel import (
     SyncCortadelClient,
 )
 
-# Every user id in this suite is test-scoped. Never "serhii" or any other real identity — this
+# Every user id in this suite is test-scoped. Never a real person's identity — this
 # suite writes real data to whatever server CORTADEL_CONFORMANCE_URL points at, and "e2e-*" is the
 # project-wide convention marking data as disposable test/E2E data. "-py-" (not "-ts-"/"-dotnet-")
 # so a persistent server run across all three SDKs' conformance suites can tell them apart in logs.
