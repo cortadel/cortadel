@@ -45,7 +45,11 @@ self-hosted defaults to auth **disabled** (empty secret); the hosted service req
 
 ## REST API — seven operations
 
-Defined in `spec/openapi.json`. Every request/response field is `snake_case` on the wire.
+Defined in `spec/openapi.json`. Every request/response field is `snake_case` on the wire. These
+seven are what the SDKs cover. The server exposes more REST than this — the context compiler at
+`POST /api/v1/context` and entity reconciliation under `/api/v1/entities`, for example — but those
+routes are not in `spec/openapi.json` or any SDK yet; read their shapes from your own server's
+OpenAPI UI at `/swagger`.
 
 | Method | Path | Operation | What it does |
 |---|---|---|---|

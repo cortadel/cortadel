@@ -14,13 +14,13 @@ open instance to the internet.**
 Set an auth secret on the server (see [Self-hosting](/self-hosting/) for where env vars go):
 
 ```bash
-CORTADEL_Auth__Secret=<a-long-random-string>
+CORTADEL_Auth__Secret="a-long-random-string"
 ```
 
 Then mint a key for a user. The server image doubles as the key CLI — run it with the same secret:
 
 ```bash
-docker run --rm -e CORTADEL_Auth__Secret=<the-same-secret> ghcr.io/cortadel/cortadel mint-key alice
+docker run --rm -e CORTADEL_Auth__Secret="a-long-random-string" ghcr.io/cortadel/cortadel mint-key alice
 # prints a bearer token bound to userId "alice"
 ```
 

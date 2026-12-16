@@ -74,7 +74,7 @@ Most "AI memory" is a vector store with an LLM stapled on top. Cortadel is a **m
 
 ## *Benchmarks*
 
-Retrieval quality on the two standard conversational-memory benchmarks, measured on **local models** (self-hosted embeddings + the local cross-encoder), on FalkorDB, on CPU:
+Retrieval quality on the two standard conversational-memory benchmarks. These are our own measurements, on **local models** (self-hosted embeddings + the local cross-encoder), on FalkorDB, on CPU; the harness and the per-question results are not in this repository:
 
 | Benchmark | Metric | Raw fusion | + Cross-encoder rerank |
 |---|---|---|---|
@@ -155,7 +155,7 @@ docker compose up   # dashboard http://localhost:3001 · REST /api/v1 · MCP /mc
 Or just the server, with your own graph store and model endpoints. The server needs a graph database, an embedding endpoint and an LLM endpoint, and it ships no embedding model of its own. With FalkorDB and Ollama already running on the host:
 
 ```bash
-docker run -p 3001:3001 --add-host=host.docker.internal:host-gateway \
+docker run -p 127.0.0.1:3001:3001 --add-host=host.docker.internal:host-gateway \
   -e CORTADEL_FalkorDb__Host=host.docker.internal:6379 \
   -e CORTADEL_Embedding__Provider=ollama \
   -e CORTADEL_Embedding__Ollama__Endpoint=http://host.docker.internal:11434/v1 \
@@ -167,7 +167,7 @@ docker run -p 3001:3001 --add-host=host.docker.internal:host-gateway \
 
 Every key is in [Self-hosting](docs/self-hosting.md).
 
-> ⚠️ **Auth is off by default on a self-hosted container.** With no auth secret set, every REST and MCP route answers unauthenticated. Set `CORTADEL_Auth__Secret` and mint a key before the server is reachable from anywhere but localhost — see [Authentication](docs/authentication.md).
+> ⚠️ **Auth is off by default on a self-hosted container.** With no auth secret set, every REST and MCP route answers unauthenticated, which is why both commands above publish the port on `127.0.0.1` only. Set `CORTADEL_Auth__Secret` and mint a key before the server is reachable from anywhere else — see [Authentication](docs/authentication.md).
 
 **2 · Connect an agent (no code)** — point any MCP client at `<base_url>/mcp/claude`, e.g.
 self-hosted:

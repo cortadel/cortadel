@@ -77,7 +77,7 @@ A plain call returns ranked rows. The same tool also covers:
 | You want | Pass |
 |---|---|
 | A cheap scan, then the full text of a few hits | `detail: "headline"`, then call again with `ids: [...]` to expand the chosen memories. No second search runs. `detail` is `headline`, `summary` or `full` (the default). |
-| A ready-made context block instead of rows | `context: true` with a query. Returns a token-bounded, cited pack of entities, live triples and claims. Read-side and zero-LLM; the REST equivalent is `POST /api/v1/context`. |
+| A ready-made context block instead of rows | `context: true` with a query. Returns a token-bounded, cited pack of entities, live triples and claims. Read-side and zero-LLM; the REST equivalent is `POST /api/v1/context` (not in the SDKs yet — see your server's OpenAPI UI at `/swagger`). |
 | What was true at a past moment | `as_of` (ISO-8601). Rows valid at that instant are returned, including ones superseded since. |
 | Only what was recorded in a window | `created_after` / `created_before`. These filter on when a memory was recorded, not on when it was true. |
 | A bounded answer | `token_budget`. The ranked list is trimmed to an estimated token ceiling, lowest-ranked first. |

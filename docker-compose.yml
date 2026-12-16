@@ -15,8 +15,11 @@
 # First run downloads a few GB (images + models) — give it a few minutes.
 #
 # Scale up / swap without editing this file — set env or a .env next to it:
-#   LLM_MODEL=gemma4:12b EMBED_MODEL=nomic-embed-text docker compose up
-#   (keep CORTADEL_Embedding__Dimensions in sync — intelli-embed-v3 = 1024, nomic-embed-text = 768)
+#   LLM_MODEL=gemma4:12b EMBED_MODEL=nomic-embed-text EMBED_DIMENSIONS=768 docker compose up
+#   (EMBED_DIMENSIONS must match the model — intelli-embed-v3 = 1024, nomic-embed-text = 768)
+#
+# Every port is published on 127.0.0.1 only, because auth is off by default. To reach the server
+# from another machine, set both CORTADEL_AUTH_SECRET and CORTADEL_BIND_ADDRESS=0.0.0.0.
 # Even lighter LLM: LLM_MODEL=gemma4:e2b. Higher-quality reranker: drop the OnnxModelDir line below.
 name: cortadel
 
@@ -27,14 +30,14 @@ services:
     # Memgraph 3.6, and current memgraph-mage images REJECT the flag at startup — the server
     # exits on flag validation and never binds Bolt, so `docker compose up` never comes up.
     ports:
-      - "7687:7687"
+      - "127.0.0.1:7687:7687"
     volumes:
       - memgraph-data:/var/lib/memgraph
 
   ollama:
     image: ollama/ollama:latest
     ports:
-      - "11434:11434"
+      - "127.0.0.1:11434:11434"
     volumes:
       - ollama:/root/.ollama
     # NVIDIA GPU (optional) — uncomment for much faster generation:
@@ -59,6 +62,7 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        set -e
         echo "waiting for ollama to come up..."
         until ollama list >/dev/null 2>&1; do sleep 2; done
         echo "pulling embedding model: $$EMBED_MODEL"; ollama pull "$$EMBED_MODEL"
@@ -74,7 +78,7 @@ services:
       ollama-pull:
         condition: service_completed_successfully
     ports:
-      - "3001:3001"
+      - "${CORTADEL_BIND_ADDRESS:-127.0.0.1}:3001:3001"
     environment:
       # ── Graph database ──────────────────────────────────────────────
       # The image defaults to FalkorDB, so Memgraph has to be selected explicitly.
@@ -87,7 +91,7 @@ services:
       CORTADEL_Embedding__Provider: ollama
       CORTADEL_Embedding__Ollama__Endpoint: "http://ollama:11434/v1"
       CORTADEL_Embedding__Ollama__Model: "${EMBED_MODEL:-hf.co/serhiiseletskyi/intelli-embed-v3:Q8_0}"
-      CORTADEL_Embedding__Dimensions: "1024"
+      CORTADEL_Embedding__Dimensions: "${EMBED_DIMENSIONS:-1024}"
 
       # ── LLM (write-time only: extraction, dedup, summaries) ─────────
       # There is no 'ollama' LLM provider — 'lmstudio' speaks the same OpenAI /v1 Ollama serves.
@@ -101,8 +105,8 @@ services:
       CORTADEL_Rerank__OnnxModelDir: "/app/models/ms-marco-MiniLM-L-6-v2"
 
       # ── Auth ────────────────────────────────────────────────────────
-      # Empty = OPEN (fine for local). Set a secret to require API keys.
-      CORTADEL_Auth__Secret: ""
+      # Empty = OPEN (fine on loopback). Set CORTADEL_AUTH_SECRET to require API keys.
+      CORTADEL_Auth__Secret: "${CORTADEL_AUTH_SECRET:-}"
     volumes:
       - cortadel-cache:/app/cache # embedding/LLM disk cache + backups
 

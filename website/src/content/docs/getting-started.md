@@ -23,7 +23,7 @@ curl http://localhost:3001/api/health
 ```
 
 :::note
-Just the server, or your own backends? `docker run -p 3001:3001 ghcr.io/cortadel/cortadel:latest`
+Just the server, or your own backends? `docker run -p 127.0.0.1:3001:3001 ghcr.io/cortadel/cortadel:latest`
 runs the container alone — see [Self-hosting](/self-hosting/) to wire a graph DB + providers.
 :::
 

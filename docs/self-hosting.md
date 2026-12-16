@@ -43,16 +43,22 @@ cd cortadel && docker compose up
 Then open the dashboard at <http://localhost:3001>. **First run downloads a few GB** (images plus the
 two models), so give it a few minutes; later starts are instant.
 
+Every port is published on `127.0.0.1` only, because auth is off by default. To reach the server
+from another machine, set both `CORTADEL_AUTH_SECRET` (it becomes `CORTADEL_Auth__Secret`) and
+`CORTADEL_BIND_ADDRESS=0.0.0.0`, then mint a key as shown under Auth below.
+
 Swap models without editing the file — set env vars (or a `.env` beside the compose):
 
 ```bash
 LLM_MODEL=gemma4:12b docker compose up            # bigger LLM
 LLM_MODEL=gemma4:e2b docker compose up            # lighter LLM
-EMBED_MODEL=nomic-embed-text docker compose up    # lighter embedding (then set Dimensions=768)
+EMBED_MODEL=nomic-embed-text EMBED_DIMENSIONS=768 docker compose up    # lighter embedding
 ```
 
-> Keep `CORTADEL_Embedding__Dimensions` in sync with your embedding model's output dimension
-> (intelli-embed-v3 = 1024, nomic-embed-text = 768) — a mismatch hard-fails startup on the dimension guard.
+> `EMBED_DIMENSIONS` sets `CORTADEL_Embedding__Dimensions` and must match your embedding model's
+> output dimension (intelli-embed-v3 = 1024, nomic-embed-text = 768) — a mismatch hard-fails startup
+> on the dimension guard. Choose the model before the first run: switching on a stack that already
+> holds data needs a re-embed, described under Changing embedding provider below.
 
 Prefer to **bring your own** graph DB and providers? Use one of the composes below instead.
 
@@ -66,8 +72,8 @@ services:
   falkordb:
     image: falkordb/falkordb:latest
     ports:
-      - "6379:6379"
-      - "33000:3000"        # FalkorDB browser UI
+      - "127.0.0.1:6379:6379"
+      - "127.0.0.1:33000:3000"   # FalkorDB browser UI
     volumes:
       - falkordb-data:/data
 
@@ -75,7 +81,7 @@ services:
     image: ghcr.io/cortadel/cortadel:latest
     depends_on: [falkordb]
     ports:
-      - "3001:3001"
+      - "127.0.0.1:3001:3001"                      # loopback only while auth is off (see below)
     environment:
       CORTADEL_Database__Provider: falkordb
       CORTADEL_FalkorDb__Host: "falkordb:6379"     # host:port in ONE value (there is no __Port key)
@@ -116,7 +122,7 @@ docker compose up
 ```yaml
   memgraph:
     image: memgraph/memgraph-mage:latest
-    ports: ["7687:7687"]
+    ports: ["127.0.0.1:7687:7687"]
 ```
 
 ```yaml
@@ -158,7 +164,7 @@ the section separator. Nested keys chain the separator:
 |---|---|---|
 | `FalkorDb:Host` → `CORTADEL_FalkorDb__Host` | `localhost:6379` | **`host:port` in one value** (no separate `Port` key) |
 | `FalkorDb:Password` → `CORTADEL_FalkorDb__Password` | *(empty)* | only if AUTH is enabled |
-| `FalkorDb:GraphName` → `CORTADEL_FalkorDb__GraphName` | `memforge` | graph key name |
+| `FalkorDb:GraphName` → `CORTADEL_FalkorDb__GraphName` | `memforge` | graph key name. A different name is a different, empty graph, so keep the one you started with; the examples here set `cortadel` |
 
 ### Memgraph — when `Database:Provider=memgraph`
 

@@ -22,7 +22,7 @@ curl http://localhost:3001/api/health
 Just the server, bringing your own graph DB and providers? Run the container alone:
 
 ```bash
-docker run -p 3001:3001 ghcr.io/cortadel/cortadel:latest
+docker run -p 127.0.0.1:3001:3001 ghcr.io/cortadel/cortadel:latest
 ```
 
 — then wire up FalkorDB or Memgraph plus an embedding/LLM provider; see `docs/self-hosting.md` in
@@ -188,13 +188,13 @@ unauthenticated. That's fine for local development; **do not expose an open inst
 internet.**
 
 ```bash
-CORTADEL_Auth__Secret=<a-long-random-string>
+CORTADEL_Auth__Secret="a-long-random-string"
 ```
 
 Then mint a key for a user — the server image doubles as the key CLI:
 
 ```bash
-docker run --rm -e CORTADEL_Auth__Secret=<the-same-secret> ghcr.io/cortadel/cortadel mint-key alice
+docker run --rm -e CORTADEL_Auth__Secret="a-long-random-string" ghcr.io/cortadel/cortadel mint-key alice
 # prints a bearer token bound to userId "alice"
 ```
 
