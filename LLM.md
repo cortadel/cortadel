@@ -8,8 +8,8 @@ checked against the actual SDK source under `sdk/*/`, not hand-typed from memory
 ## What Cortadel is
 
 Cortadel is a **temporal memory graph shared across your agents** — a bi-temporal graph memory
-engine, not a vector store with an LLM stapled on top. Every tool that connects (any MCP client, the
-SDKs, the framework integrations) reads and writes the same memory. It runs as one server (REST API + MCP endpoint + dashboard) backed by a graph
+engine, not a vector store with an LLM stapled on top. Connected MCP clients, SDKs and framework
+integrations share memory within the same user and, when one is set, the same project scope. It runs as one server (REST API + MCP endpoint + dashboard) backed by a graph
 database (FalkorDB or Memgraph). Facts are extracted from text/conversations at **write time**,
 off the request path: intent classification (store / invalidate / delete-entity / touch /
 resolve), LLM-verified deduplication with a negation guard, and entity/relationship extraction.

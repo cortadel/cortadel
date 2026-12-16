@@ -70,7 +70,7 @@ Cortadel keeps what was said in a session or written to it. It does not infer a 
 
 Most "AI memory" is a vector store with an LLM stapled on top. Cortadel is a **memory engine**:
 
-- **Every tool uses the same memory.** What you tell one agent is there for the next one, in whichever tool you open, without exporting anything. Memories are scoped per user and, if you set one, per project, so use the same project name in every tool.
+- **Every tool uses the same memory.** What one agent saves to Cortadel is there for the next one, in whichever connected tool you open, without exporting anything. Claude Code captures sessions automatically through the plugin; other tools save when the agent calls the memory tool. Memories are scoped per user and, if you set one, per project, so use the same project name in every tool.
 - **It decides, not just stores.** A vector store has no opinion about contradiction: six months after "we ship from Rotterdam", "we moved to Memphis" is simply a second row. Here the colliding write is adjudicated, and a `SUPERSEDES` verdict closes the earlier fact so recall stops returning it.
 - **It remembers *when*, not just *what*.** Every fact is bi-temporal. Ask what was true on June 1 with `as_of` and get the answer as of that date — a superseded memory is closed, not deleted.
 - **It curates itself.** Duplicate entities get merged, renamed things get superseded, and every automatic merge is **reversible** and reviewable.
@@ -80,7 +80,7 @@ Most "AI memory" is a vector store with an LLM stapled on top. Cortadel is a **m
 
 ### Why not the memory built into my AI tool?
 
-Built-in memory belongs to one product. It does not follow you into another tool, and what two tools each remember about the same thing is never compared. Export and import move a snapshot between them; they do not merge it, and the copies drift apart again the next day. Cortadel is one memory that every connected tool uses at the same time, where a newer statement closes the older one whichever tool it came from.
+Built-in memory belongs to one product. It typically does not follow you into another tool, and what two tools each remember about the same thing is not compared. Export and import move a snapshot between them; the copies can drift apart again as soon as you keep working. Cortadel is one memory that every connected tool uses at the same time, where a superseding fact closes the earlier one, whichever tool it came from.
 
 If you only ever use one assistant and its memory is enough for you, you do not need this.
 
