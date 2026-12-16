@@ -2,13 +2,19 @@
 
 <h1>Cortadel™</h1>
 
-<h3><em>Memory for AI agents that changes its mind.</em></h3>
+<h3><em>A temporal memory graph shared across your agents.</em></h3>
 
 <p>
-  Long-term memory behind <strong>MCP</strong>, <strong>REST</strong> and a <strong>dashboard</strong> — one self-hosted container, one port, over <strong>FalkorDB</strong> or <strong>Memgraph</strong>.
+  Claude Code, Codex and Cursor read and write the same memory, on a server you host.<br />
+  It keeps what you decided, why, and what was true when.
 </p>
 
 <p>
+  <strong>MCP</strong>, <strong>REST</strong> and a <strong>dashboard</strong> — one self-hosted container, one port, over <strong>FalkorDB</strong> or <strong>Memgraph</strong>.
+</p>
+
+<p>
+  <strong>Shared</strong> · one memory for every tool you connect &nbsp;·&nbsp;
   <strong>Adjudicated writes</strong> · contradictions are resolved, not appended &nbsp;·&nbsp;
   <strong>Bi-temporal</strong> · nothing is overwritten &nbsp;·&nbsp;
   <strong>Reranked</strong> · local cross-encoder &nbsp;·&nbsp;
@@ -40,13 +46,11 @@
 
 ---
 
-<div align="center">
+Coding agents can read everything in your repository. They cannot read what you decided in last week's session, in a different tool. Cortadel is where that goes: Claude Code, Codex, Cursor and any other MCP client read and write one memory, live, with no export or sync step between them.
 
-**Most memory layers append. Tell one that something changed and you get both answers back.**
+The memory is a graph with a time axis. Most memory layers append, so when something changes you get both answers back. Here a write is intent-classified, checked against near-duplicates and given a verdict, and a superseding fact closes the earlier one with an end date rather than deleting or overwriting it. Recall returns the current answer, `as_of` returns what was true at an earlier date, and there is **no LLM call on the read path**.
 
-</div>
-
-Cortadel adjudicates the collision instead. A write is intent-classified, checked against near-duplicates and given a verdict, and a superseding fact closes the earlier one with an end date rather than deleting or overwriting it. Recall returns a single answer, the history stays queryable, and there is **no LLM call on the read path**.
+Cortadel keeps what was said in a session or written to it. It does not infer a reason nobody recorded, and a decision that belongs in a commit message or an ADR should still go there.
 
 > **What this repository is.** Cortadel's **open surface**: the official **SDKs**, the **framework integrations**, the **Claude Code & Codex plugin**, the **docs** and the **examples**, all Apache-2.0. The Cortadel **server** (memory engine + dashboard) is closed source and ships as a prebuilt container image, free to self-host for personal and development use — see [Self-hosting](docs/self-hosting.md). The **.NET SDK** ([NuGet](https://www.nuget.org/packages/Cortadel.Sdk)), **Python SDK** ([PyPI](https://pypi.org/project/cortadel/)), and **TypeScript SDK** ([npm](https://www.npmjs.com/package/@cortadel/sdk)) are all published.
 
@@ -66,11 +70,19 @@ Cortadel adjudicates the collision instead. A write is intent-classified, checke
 
 Most "AI memory" is a vector store with an LLM stapled on top. Cortadel is a **memory engine**:
 
+- **Every tool uses the same memory.** What one agent saves to Cortadel is there for the next one, in whichever connected tool you open, without exporting anything. Claude Code captures sessions automatically through the plugin; other tools save when the agent calls the memory tool. Memories are scoped per user and, if you set one, per project, so use the same project name in every tool.
 - **It decides, not just stores.** A vector store has no opinion about contradiction: six months after "we ship from Rotterdam", "we moved to Memphis" is simply a second row. Here the colliding write is adjudicated, and a `SUPERSEDES` verdict closes the earlier fact so recall stops returning it.
 - **It remembers *when*, not just *what*.** Every fact is bi-temporal. Ask what was true on June 1 with `as_of` and get the answer as of that date — a superseded memory is closed, not deleted.
 - **It curates itself.** Duplicate entities get merged, renamed things get superseded, and every automatic merge is **reversible** and reviewable.
 - **The expensive work happens once, at write time.** The dedup verdict is part of the write itself; extraction, enrichment and community detection follow in the background. Retrieval is full-text + vector + RRF + a local reranker with **no LLM in the loop** (unless a search opts into `expand_query`, which asks the LLM for synonyms first).
+- **It outlives your tools.** Any MCP client, twelve agent frameworks, three SDKs and any OpenAI-compatible model endpoint work against the same memory, so changing your coding tool or your model does not start it from zero. Switching the LLM is a setting; switching the embedding model needs a re-embed.
 - **It's yours.** Self-hosted, two graph backends, and a data model you can **export** and move. Your server calls no Cortadel service; what leaves your network is whatever you send to the embedding and LLM endpoints you configure, and both can be local models.
+
+### Why not the memory built into my AI tool?
+
+Built-in memory belongs to one product. It typically does not follow you into another tool, and what two tools each remember about the same thing is typically not compared. Export and import move a snapshot between them; the copies can drift apart again as soon as you keep working. Cortadel is one memory that every connected tool uses at the same time, where a superseding fact closes the earlier one, whichever tool it came from.
+
+If you only ever use one assistant and its memory is enough for you, you do not need this.
 
 ## *Benchmarks*
 
