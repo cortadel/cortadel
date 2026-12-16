@@ -3,7 +3,7 @@ title: Cortadel Docs
 description: Self-hosted long-term temporal graph memory for AI agents — MCP, REST and a dashboard in one container.
 template: splash
 hero:
-  tagline: Memory for AI agents that changes its mind — a temporal knowledge graph, not a vector blob. MCP, REST and a dashboard in one self-hosted container.
+  tagline: A temporal memory graph shared across your agents. Claude Code, Codex and Cursor read and write the same memory, on a server you host.
   actions:
     - text: Get started
       link: /getting-started/
@@ -38,10 +38,10 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 
 ## What is Cortadel?
 
-Cortadel gives an AI agent a durable, queryable memory that survives across sessions — a
-**bi-temporal knowledge graph**, not a vector blob. It extracts facts, links entities, resolves
-contradictions, reconciles duplicate entities, and returns the right context with **no LLM call on
-the read path**.
+Cortadel gives your AI agents one durable, queryable memory that survives across sessions and
+across tools — a **bi-temporal knowledge graph**, not a vector blob. It keeps what you decided, why,
+and what was true when: it extracts facts, links entities, resolves contradictions, reconciles
+duplicate entities, and returns the right context with **no LLM call on the read path**.
 
 - **Two ways in** — a typed REST API and a Model Context Protocol (MCP) endpoint.
 - **One container** — API, MCP, and dashboard in a single server process over FalkorDB or Memgraph.
