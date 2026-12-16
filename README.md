@@ -69,7 +69,7 @@ Most "AI memory" is a vector store with an LLM stapled on top. Cortadel is a **m
 - **It decides, not just stores.** A vector store has no opinion about contradiction: six months after "we ship from Rotterdam", "we moved to Memphis" is simply a second row. Here the colliding write is adjudicated, and a `SUPERSEDES` verdict closes the earlier fact so recall stops returning it.
 - **It remembers *when*, not just *what*.** Every fact is bi-temporal. Ask what was true on June 1 with `as_of` and get the answer as of that date — a superseded memory is closed, not deleted.
 - **It curates itself.** Duplicate entities get merged, renamed things get superseded, and every automatic merge is **reversible** and reviewable.
-- **The expensive work happens once.** Extraction, dedup, enrichment, embeddings and community detection run **at write time, off the request path**. Retrieval is full-text + vector + RRF + a local reranker with **no LLM in the loop**.
+- **The expensive work happens once, at write time.** The dedup verdict is part of the write itself; extraction, enrichment and community detection follow in the background. Retrieval is full-text + vector + RRF + a local reranker with **no LLM in the loop** (unless a search opts into `expand_query`, which asks the LLM for synonyms first).
 - **It's yours.** Self-hosted, two graph backends, and a data model you can **export** and move. Your server calls no Cortadel service; what leaves your network is whatever you send to the embedding and LLM endpoints you configure, and both can be local models.
 
 ## *Benchmarks*
@@ -145,7 +145,7 @@ Two ways to get a `base_url` to point everything below at:
 **Hosted** — skip running anything; use the live service at `https://app.cortadel.ai` and get an
 API key from its dashboard.
 
-**Self-hosted · 1 · Run the server.** The fastest path is the **batteries-included** compose — graph DB, embeddings, and an LLM all bundled, running on CPU (no GPU needed; the first run downloads several GB of models):
+**Self-hosted · 1 · Run the server.** The fastest path is the **batteries-included** compose — graph DB, embeddings, and an LLM all bundled, running on CPU (no GPU needed; the first run downloads several GB of models). To stay laptop-friendly it selects a lighter MiniLM reranker; one line in the file switches to bge-reranker-v2-m3:
 
 ```bash
 curl -O https://raw.githubusercontent.com/cortadel/cortadel/main/docker-compose.yml
@@ -165,7 +165,7 @@ docker run -p 127.0.0.1:3001:3001 --add-host=host.docker.internal:host-gateway \
   ghcr.io/cortadel/cortadel:latest
 ```
 
-Every key is in [Self-hosting](docs/self-hosting.md).
+The keys a deployment needs are in [Self-hosting](docs/self-hosting.md).
 
 > ⚠️ **Auth is off by default on a self-hosted container.** With no auth secret set, every REST and MCP route answers unauthenticated, which is why both commands above publish the port on `127.0.0.1` only. Set `CORTADEL_Auth__Secret` and mint a key before the server is reachable from anywhere else — see [Authentication](docs/authentication.md).
 
@@ -196,7 +196,7 @@ using var cortadel = new CortadelClient("http://localhost:3001", userId: "alice"
 // Remember
 await cortadel.AddAsync("Alice prefers dark mode and ships on Fridays.");
 
-// Recall — hybrid search, reranked, zero LLM calls on the read path
+// Recall — hybrid search, zero LLM calls on the read path
 var hits = await cortadel.SearchAsync("what are alice's working preferences?", new() { TopK = 5 });
 foreach (var h in hits.Results)
     Console.WriteLine($"{h.RrfScore:F2}  {h.Content}");
@@ -215,7 +215,7 @@ async with CortadelClient("http://localhost:3001", "alice") as cortadel:
     # Remember
     await cortadel.add("Alice prefers dark mode and ships on Fridays.")
 
-    # Recall — hybrid search, reranked, zero LLM calls on the read path
+    # Recall — hybrid search, zero LLM calls on the read path
     hits = await cortadel.search("what are alice's working preferences?", SearchOptions(top_k=5))
     for h in hits.results:
         print(h.rrf_score, h.content)
@@ -235,7 +235,7 @@ const cortadel = new CortadelClient({ baseUrl: "http://localhost:3001", userId: 
 // Remember
 await cortadel.add("Alice prefers dark mode and ships on Fridays.");
 
-// Recall — hybrid search, reranked, zero LLM calls on the read path
+// Recall — hybrid search, zero LLM calls on the read path
 const hits = await cortadel.search("what are alice's working preferences?", { topK: 5 });
 for (const h of hits.results) console.log(h.rrfScore, h.content);
 ```
@@ -247,6 +247,8 @@ curl -X POST http://localhost:3001/api/v1/memories \
   -H "content-type: application/json" \
   -d '{"user_id":"alice","text":"Alice prefers dark mode."}'
 ```
+
+On REST and in the SDKs the cross-encoder pass is opt-in: pass `rerank: "cross_encoder"` (`Rerank` in .NET) on a search.
 
 Full walkthrough: [Getting started](docs/getting-started.md) · [Python SDK reference](docs/sdk-python.md) · [TypeScript SDK reference](docs/sdk-typescript.md) · runnable [example](examples/dotnet-quickstart/) (.NET).
 

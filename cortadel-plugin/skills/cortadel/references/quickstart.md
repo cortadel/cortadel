@@ -198,6 +198,10 @@ docker run --rm -e CORTADEL_Auth__Secret="a-long-random-string" ghcr.io/cortadel
 # prints a bearer token bound to userId "alice"
 ```
 
+The same secret must be set on the running server, or it stays open: with the quickstart
+`docker-compose.yml`, export `CORTADEL_Auth__Secret` (or put it in a `.env` beside the file) and run
+`docker compose up -d` again. A request with no key should then answer 401.
+
 Pass it to the client constructor (`apiKey` / `api_key`), or over raw HTTP as
 `Authorization: Bearer <token>`, the `API_KEY` header, or `?api_key=<token>`. `GET /api/health` is
 always unauthenticated by design, for orchestrator health probes, and never returns memory content.

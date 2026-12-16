@@ -96,7 +96,7 @@ Seven more environment-variable-only options exist beyond the four `userConfig` 
 (`CORTADEL_RECALL_TOPK`, `CORTADEL_RECALL_MIN_SCORE`, `CORTADEL_MIN_PROMPT_CHARS`,
 `CORTADEL_RECALL_RERANK`, `CORTADEL_CAPTURE_MAX_CHARS`, `CORTADEL_HOOKS_DISABLE`,
 `CORTADEL_HOOKS_LOG`) — see
-[`cortadel-plugin/README.md`](https://github.com/cortadel/cortadel/blob/main/cortadel-plugin/README.md#configuration-environment-variables)
+[`cortadel-plugin/README.md`](https://github.com/cortadel/cortadel/blob/main/cortadel-plugin/README.md#configuration)
 for the full table.
 
 ## Hook behaviour

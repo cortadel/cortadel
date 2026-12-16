@@ -162,13 +162,13 @@ history with pagination.
 
 ## Resources Linked
 
-- **Getting started**: [`docs/getting-started.md`](../../../../docs/getting-started.md)
-- **Self-hosting**: [`docs/self-hosting.md`](../../../../docs/self-hosting.md)
-- **MCP integration**: [`docs/mcp.md`](../../../../docs/mcp.md)
-- **Plugin (Claude Code & Codex)**: [`docs/plugin.md`](../../../../docs/plugin.md)
-- **SDK references**: [`docs/sdk-dotnet.md`](../../../../docs/sdk-dotnet.md) ·
-  [`docs/sdk-typescript.md`](../../../../docs/sdk-typescript.md) ·
-  [`docs/sdk-python.md`](../../../../docs/sdk-python.md)
+- **Getting started**: [`docs/getting-started.md`](../../../docs/getting-started.md)
+- **Self-hosting**: [`docs/self-hosting.md`](../../../docs/self-hosting.md)
+- **MCP integration**: [`docs/mcp.md`](../../../docs/mcp.md)
+- **Plugin (Claude Code & Codex)**: [`docs/plugin.md`](../../../docs/plugin.md)
+- **SDK references**: [`docs/sdk-dotnet.md`](../../../docs/sdk-dotnet.md) ·
+  [`docs/sdk-typescript.md`](../../../docs/sdk-typescript.md) ·
+  [`docs/sdk-python.md`](../../../docs/sdk-python.md)
 - **Website**: [cortadel.ai](https://cortadel.ai)
 - **GitHub**: [github.com/cortadel/cortadel](https://github.com/cortadel/cortadel)
 
@@ -181,7 +181,7 @@ against this repo.
 ## License
 
 This skill is part of the `cortadel/cortadel` repository and is licensed under Apache-2.0 — see
-the repository [`LICENSE`](../../../../LICENSE).
+the repository [`LICENSE`](../../../LICENSE).
 
 ## Changelog
 

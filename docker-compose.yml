@@ -19,7 +19,8 @@
 #   (EMBED_DIMENSIONS must match the model — intelli-embed-v3 = 1024, nomic-embed-text = 768)
 #
 # Every port is published on 127.0.0.1 only, because auth is off by default. To reach the server
-# from another machine, set both CORTADEL_AUTH_SECRET and CORTADEL_BIND_ADDRESS=0.0.0.0.
+# from another machine, set both CORTADEL_Auth__Secret and CORTADEL_BIND_ADDRESS=0.0.0.0 (in your
+# shell or a .env next to this file) and run `docker compose up -d` again.
 # Even lighter LLM: LLM_MODEL=gemma4:e2b. Higher-quality reranker: drop the OnnxModelDir line below.
 name: cortadel
 
@@ -105,8 +106,9 @@ services:
       CORTADEL_Rerank__OnnxModelDir: "/app/models/ms-marco-MiniLM-L-6-v2"
 
       # ── Auth ────────────────────────────────────────────────────────
-      # Empty = OPEN (fine on loopback). Set CORTADEL_AUTH_SECRET to require API keys.
-      CORTADEL_Auth__Secret: "${CORTADEL_AUTH_SECRET:-}"
+      # Empty = OPEN (fine on loopback). Set CORTADEL_Auth__Secret in your shell or .env to
+      # require API keys; it is passed straight through.
+      CORTADEL_Auth__Secret: "${CORTADEL_Auth__Secret:-}"
     volumes:
       - cortadel-cache:/app/cache # embedding/LLM disk cache + backups
 

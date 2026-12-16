@@ -27,6 +27,21 @@ docker run --rm -e CORTADEL_Auth__Secret="a-long-random-string" ghcr.io/cortadel
 A key is derived from the secret and the user id, so the command needs no running server and no
 database — and changing the secret invalidates every key minted from it.
 
+The secret has to reach the **running** server too, or the key you just minted is decorative and
+the server stays open. With the quickstart `docker-compose.yml`, put the same
+`CORTADEL_Auth__Secret` in your shell or in a `.env` beside the file (the compose passes it
+through) and recreate the container:
+
+```bash
+CORTADEL_Auth__Secret="a-long-random-string" docker compose up -d
+```
+
+Then check that the gate is closed — a request with no key must now be refused:
+
+```bash
+curl -i "http://localhost:3001/api/v1/memories?user_id=alice"   # expect 401
+```
+
 ## Send the key
 
 The SDK sends the key as a bearer token — just pass it to the constructor:

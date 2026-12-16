@@ -13,7 +13,8 @@ database (FalkorDB or Memgraph). Facts are extracted from text/conversations at 
 off the request path: intent classification (store / invalidate / delete-entity / touch /
 resolve), LLM-verified deduplication with a negation guard, and entity/relationship extraction.
 Reads are BM25 + vector search fused with Reciprocal Rank Fusion, with an optional local
-cross-encoder rerank — **zero LLM calls on the read path**.
+cross-encoder rerank — **zero LLM calls on the read path** (the one opt-in exception is the
+`expand_query` search flag, which asks the LLM for synonyms first).
 
 This repository (`cortadel/cortadel`) is Cortadel's open extension surface — three published
 SDKs, twelve framework integrations, a Claude Code/Codex plugin, an agent skill, and docs — all
@@ -37,8 +38,8 @@ against either target; only the URL changes:
    The image alone (`ghcr.io/cortadel/cortadel:latest`) is not enough: the server needs a graph
    database (FalkorDB is the image's default, Memgraph is a setting away), an embedding endpoint
    and an LLM endpoint, and it ships no embedding model. Configuration is environment variables
-   with the `CORTADEL_` prefix and `__` between sections (`CORTADEL_FalkorDb__Host`); every key is
-   in `docs/self-hosting.md`. Default `base_url`: `http://localhost:3001`.
+   with the `CORTADEL_` prefix and `__` between sections (`CORTADEL_FalkorDb__Host`); the keys a
+   deployment needs are in `docs/self-hosting.md`. Default `base_url`: `http://localhost:3001`.
 
 Auth (both paths): `Authorization: Bearer <token>`, the `API_KEY` header, or `?api_key=<token>` —
 self-hosted defaults to auth **disabled** (empty secret); the hosted service requires a key.
@@ -191,8 +192,8 @@ TypeScript, PascalCase+Async in .NET, snake_case in Python.
 - **SDK `SearchOptions`/`ListOptions` are a strict subset of the wire request.** `top_k`, `mode`,
   `session_id`, `rerank`, `memory_type` are reachable through `search()`; the wire's
   `expand_query`, `include_faded`, `include_session_arm`, `token_budget` (search) and `as_of`
-  (list) are not exposed by any `1.2.0` SDK — call `POST /api/v1/memories/search` directly for
-  those.
+  (list) are not exposed by any `1.2.0` SDK — call the REST API directly for those:
+  `POST /api/v1/memories/search` for the search fields, `GET /api/v1/memories` for `as_of`.
 - **Python's `MemoryDetail.metadata`/`MemoryListItem.metadata` are always `None`** — the wire's
   untyped `metadata_` field is dropped by Kiota's Python generator; .NET/TypeScript don't have
   this gap.

@@ -12,7 +12,8 @@ three things reachable from the container:
 2. an **embedding provider** — Ollama, LM Studio, or Azure OpenAI (external; there is no built-in
    embedding model), and
 3. an **LLM provider** — Azure OpenAI or any OpenAI-compatible endpoint (LM Studio, Ollama), used
-   only at **write time** (fact extraction, dedup, entity/community summaries); reads never call it.
+   only at **write time** (fact extraction, dedup, entity/community summaries); reads do not call
+   it unless a search opts into `expand_query`.
 
 The **cross-encoder reranker** (bge-reranker-v2-m3, int8) ships **inside the image** and runs on
 CPU, so it needs no external service.
@@ -47,8 +48,9 @@ Then open the dashboard at <http://localhost:3001>. **First run downloads a few 
 two models), so give it a few minutes; later starts are instant.
 
 Every port is published on `127.0.0.1` only, because auth is off by default. To reach the server
-from another machine, set both `CORTADEL_AUTH_SECRET` (it becomes `CORTADEL_Auth__Secret`) and
-`CORTADEL_BIND_ADDRESS=0.0.0.0`, then mint a key as shown under Auth below.
+from another machine, set both `CORTADEL_Auth__Secret` and `CORTADEL_BIND_ADDRESS=0.0.0.0` in your
+shell or in a `.env` beside the compose file (it passes both through), run `docker compose up -d`
+again, and mint a key as shown under Auth below.
 
 Swap models without editing the file — set env vars (or a `.env` beside the compose):
 
@@ -202,7 +204,8 @@ Then set the block for your chosen provider:
 
 ### LLM — write-time only
 
-Used for fact extraction, dedup verdicts, and entity/community summaries. **Reads never call the LLM.**
+Used for fact extraction, dedup verdicts, and entity/community summaries. **Reads do not call the
+LLM**, with one opt-in exception: a search that sets `expand_query` asks it for synonyms first.
 
 | Setting → env var | Default | Notes |
 |---|---|---|
@@ -221,6 +224,16 @@ Ships **inside the image** (bge-reranker-v2-m3, int8, CPU) — no external servi
 |---|---|---|
 | `Rerank:Provider` → `CORTADEL_Rerank__Provider` | `onnx` | `onnx` (the in-image CPU model) or `http` (a GPU rerank server) |
 | `Rerank:HttpEndpoint` → `CORTADEL_Rerank__HttpEndpoint` | *(empty)* | a `/v1/reranking` server, e.g. llama.cpp; setting it selects `http` |
+| `Rerank:OnnxModelDir` → `CORTADEL_Rerank__OnnxModelDir` | *(bge-reranker-v2-m3)* | set to `/app/models/ms-marco-MiniLM-L-6-v2` for the lighter in-image model, as the quickstart compose does |
+
+### Optional channels
+
+Both are off by default.
+
+| Env var | Turns on |
+|---|---|
+| `CORTADEL_Multimodal__Enabled` | image capture through `add_memories` and the media endpoints |
+| `CORTADEL_SKILL_ARM` | learned skills in `search_memory` results |
 
 ### Auth
 
