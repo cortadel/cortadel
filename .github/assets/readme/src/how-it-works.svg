@@ -62,7 +62,7 @@
     <rect class="cw-lit" width="158" height="76" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" style="animation-delay:3s"/>
     <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">04</text>
     <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Write</text>
-    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">one atomic write, old</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">atomic; a superseded</text>
     <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">fact gets an end date</text>
   </g>
   <g transform="translate(707,36)">

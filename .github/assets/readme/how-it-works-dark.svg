@@ -63,7 +63,7 @@
     <rect class="cw-lit" width="158" height="76" rx="10" fill="rgba(28,214,230,0.08)" stroke="#1cd6e6" stroke-width="1.6" style="animation-delay:3s"/>
     <text class="cw-m" x="11" y="18" font-size="9" fill="#7f8aa8">04</text>
     <text x="11" y="37" font-size="13.5" font-weight="700" fill="#e6eaf4">Write</text>
-    <text class="cw-m" x="11" y="54" font-size="9" fill="#98a3bc">one atomic write, old</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="#98a3bc">atomic; a superseded</text>
     <text class="cw-m" x="11" y="67" font-size="9" fill="#98a3bc">fact gets an end date</text>
   </g>
   <g transform="translate(707,36)">
