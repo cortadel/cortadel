@@ -5,3 +5,7 @@
 # from a Windows checkout doesn't turn a real one-line contract change into a
 # whole-file diff.
 spec/openapi.json text eol=lf
+
+# The README illustrations are generated from src/*.svg by build.mjs, whose --check mode compares
+# bytes. Pin templates and outputs to LF so a Windows checkout does not report every one as stale.
+.github/assets/readme/**/*.svg text eol=lf
