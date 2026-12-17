@@ -125,6 +125,22 @@ jobs:
           fi
           echo "Generated manifests match packaging/plugin.metadata.json."
 
+      # The README illustrations are generated too: each .github/assets/readme/src/*.svg template
+      # is emitted as a -dark.svg and a -light.svg. Same regenerate-then-status check as above, on
+      # the whole directory so an output that was never committed is caught as well.
+      - name: Regenerate README illustrations
+        run: node .github/assets/readme/build.mjs
+
+      - name: Fail if regenerating produced a diff (edit src/*.svg, not the outputs)
+        run: |
+          git status --porcelain --untracked-files=all -- .github/assets/readme > /tmp/readme-assets-diff.txt
+          if [ -s /tmp/readme-assets-diff.txt ]; then
+            echo "::error::README illustrations are out of date. Run 'node .github/assets/readme/build.mjs' and commit the result:"
+            cat /tmp/readme-assets-diff.txt
+            exit 1
+          fi
+          echo "README illustrations match their templates."
+
   # 3. This repo shipped a live docs site teaching a removed API because only one copy of a page
   #    was updated — twice (see CONTRIBUTING.md#docs, which says as much and notes that fact was
   #    NOT CI-enforced before this job existed). See .github/scripts/check-docs-mirror.mjs for the

@@ -10,6 +10,14 @@
 </p>
 
 <p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/hero-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/hero-light.svg" />
+    <img src=".github/assets/readme/hero-light.svg" width="100%" alt="Claude Code, Codex, Cursor and any other MCP client read and write one Cortadel memory. Claude Code saves that fulfilment moved to Memphis, and Codex and Cursor recall it. A validity timeline shows the Rotterdam fact closed in July and the Memphis fact live: a search returns Memphis, and the same search with as_of May 1 returns Rotterdam." />
+  </picture>
+</p>
+
+<p>
   <strong>MCP</strong>, <strong>REST</strong> and a <strong>dashboard</strong> — one self-hosted container, one port, over <strong>FalkorDB</strong> or <strong>Memgraph</strong>.
 </p>
 
@@ -49,6 +57,14 @@
 Coding agents can read everything in your repository. They cannot read what you decided in last week's session, in a different tool. Cortadel is where that goes: Claude Code, Codex, Cursor and any other MCP client read and write one memory, live, with no export or sync step between them.
 
 The memory is a graph with a time axis. Most memory layers append, so when something changes you get both answers back. Here a write is intent-classified, checked against near-duplicates and given a verdict, and a superseding fact closes the earlier one with an end date rather than deleting or overwriting it. Recall returns the current answer, `as_of` returns what was true at an earlier date, and there is **no LLM call on the read path**.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/supersede-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/supersede-light.svg" />
+    <img src=".github/assets/readme/supersede-light.svg" width="100%" alt="The same write, Fulfilment moved to Memphis, lands in two memories. An append-only memory stores it as a second row beside We ship from the Rotterdam warehouse and returns both. Cortadel finds the near-duplicate, returns the verdict SUPERSEDES, sets an end date on the Rotterdam fact and returns only Memphis, while as_of still finds Rotterdam." />
+  </picture>
+</p>
 
 Cortadel keeps what was said in a session or written to it. It does not infer a reason nobody recorded, and a decision that belongs in a commit message or an ADR should still go there.
 
@@ -319,29 +335,15 @@ All twelve are **published at `0.1.0`** — eight on npm, three on PyPI, one on 
 
 Expensive work happens once, at write time. Reads stay LLM-free.
 
-```mermaid
-flowchart LR
-  subgraph Write["Write path"]
-    A[Text / conversation] --> B[Classify intent]
-    B --> C[Find near-duplicates]
-    C --> D[Adjudicate: duplicate / supersedes / contradiction / different]
-    D --> E[(Temporal graph)]
-    E -.-> F[Extract entities & relations]
-    F -.-> G[Communities + reconciliation]
-  end
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme/how-it-works-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/readme/how-it-works-light.svg" />
+    <img src=".github/assets/readme/how-it-works-light.svg" width="100%" alt="Write path: a write is classified by intent, checked for near-duplicates, adjudicated as duplicate, supersedes, contradiction or different, and written once to the temporal graph; entities, relations and communities are extracted in the background. Read path, with no LLM call: a query runs a full-text arm and a vector arm against the graph, the rankings are fused with RRF, a local cross-encoder reranks them, and ranked memories or a context pack come back." />
+  </picture>
+</p>
 
-```mermaid
-flowchart LR
-  subgraph Read["Read path (zero LLM calls)"]
-    Q[Query] --> V[Full-text + vector]
-    V --> R[RRF fusion]
-    R --> X[Cross-encoder rerank]
-    X --> Y[Ranked memories or a context pack]
-  end
-```
-
-The dotted steps run in the background, so a write returns before extraction finishes.
+The dashed step — entity and relation extraction, communities and reconciliation — runs in the background, so a write returns before it finishes.
 
 ## What's not true *yet*
 

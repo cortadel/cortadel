@@ -48,13 +48,15 @@ Two ways to get a running server to point the SDKs/plugin at: the hosted service
 | `sdk/python/cortadel/_generated/` | Kiota | `dotnet tool run kiota generate -l python -c CortadelApiClient -n cortadel._generated -d ./spec/openapi.json -o ./sdk/python/cortadel/_generated --exclude-backward-compatible -m application/json --clean-output` |
 | `spec/openapi.json` | The private server repo's sync script | Not run from here — resync from that repo. |
 | `.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`, `cortadel-plugin/.claude-plugin/plugin.json`, `cortadel-plugin/.codex-plugin/plugin.json` | `packaging/generate.mjs`, from `packaging/plugin.metadata.json` | `node packaging/generate.mjs` |
+| `.github/assets/readme/*-dark.svg`, `.github/assets/readme/*-light.svg` (the root README's illustrations) | `.github/assets/readme/build.mjs`, from `.github/assets/readme/src/*.svg` | `node .github/assets/readme/build.mjs` |
 
 Every one of these is CI-gated with `git status --porcelain --untracked-files=all` against the
 regenerated output — **including untracked files**, deliberately: a new operation in
 `spec/openapi.json` makes Kiota emit a brand-new file, not a diff to an existing one, and plain
 `git diff --exit-code` is blind to untracked additions. If your regeneration produces *any* status
 (modified, added, or deleted), CI fails. Edit the source (`spec/openapi.json` upstream, or
-`packaging/plugin.metadata.json` here) and regenerate — never the output.
+`packaging/plugin.metadata.json` and `.github/assets/readme/src/*.svg` here) and regenerate — never
+the output.
 
 ## The facade is the public API
 

@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" role="img" aria-label="Write path: a write is classified by intent, checked for near-duplicates, adjudicated as duplicate, supersedes, contradiction or different, and written once to the temporal graph; entities, relations and communities are extracted in the background. Read path, with no LLM call: a query runs a full-text arm and a vector arm against the graph, the rankings are fused with RRF, a local cross-encoder reranks them, and ranked memories or a context pack come back." font-family="{{sans}}">
+  <defs>
+    <marker id="cw-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="{{live}}"/>
+    </marker>
+    <marker id="cw-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="{{edge}}"/>
+    </marker>
+    <marker id="cw-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="{{dim}}"/>
+    </marker>
+    <style>
+      .cw-m { font-family: {{mono}}; }
+      .cw-flow { stroke-dasharray: 4 6; animation: cw-mv 1.4s linear infinite; }
+      @keyframes cw-mv { to { stroke-dashoffset: -20 } }
+      .cw-pulse { animation: cw-p 2.4s ease-in-out infinite; }
+      @keyframes cw-p { 0%, 100% { opacity: 1 } 50% { opacity: .5 } }
+
+      /* One 12 s loop. Every step has a highlight that is invisible at rest and lit for about a
+         second; the steps differ only in animation-delay, so one keyframe set drives the write
+         lane, the hand-off through the graph, and then the read lane. */
+      .cw-lit { opacity: 0; animation: cw-lit 12s linear infinite; }
+      @keyframes cw-lit { 0% { opacity: 0 } 2%, 8% { opacity: 1 } 11%, 100% { opacity: 0 } }
+      /* The background step stays lit longer and softer: it finishes after the write returns. */
+      .cw-bg { opacity: 0; animation: cw-bg 12s linear infinite; }
+      @keyframes cw-bg { 0% { opacity: 0 } 3%, 16% { opacity: .7 } 22%, 100% { opacity: 0 } }
+
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <!-- Write path -->
+  <text class="cw-m" x="15" y="24" font-size="9.5" font-weight="700" letter-spacing="0.2em" fill="{{live}}">WRITE PATH</text>
+  <text class="cw-m" x="865" y="24" font-size="9" text-anchor="end" fill="{{faint}}">the LLM work happens here, once</text>
+
+  <g transform="translate(15,36)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" style="animation-delay:.3s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">01</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Classify</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">remember · forget ·</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">resolve, five intents</text>
+  </g>
+  <g transform="translate(188,36)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" style="animation-delay:1.2s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">02</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Collide</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">a vector lookup finds</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">near-duplicates</text>
+  </g>
+  <g transform="translate(361,36)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" style="animation-delay:2.1s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">03</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Adjudicate</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">duplicate · supersedes</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">contradiction · different</text>
+  </g>
+  <g transform="translate(534,36)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" style="animation-delay:3s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">04</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Write</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">atomic; a superseded</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">fact gets an end date</text>
+  </g>
+  <g transform="translate(707,36)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{dim}}" stroke-opacity=".7" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <rect class="cw-bg" width="158" height="76" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" stroke-dasharray="4 4" style="animation-delay:4.2s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">05</text>
+    <text class="cw-m" x="147" y="18" font-size="8.5" text-anchor="end" fill="{{faint}}">in background</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Extract</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">entities · relations ·</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">communities</text>
+  </g>
+  <g fill="none" stroke-width="1.4" stroke-linecap="round">
+    <path d="M175 74 H185" stroke="{{live}}" marker-end="url(#cw-w)"/>
+    <path d="M348 74 H358" stroke="{{live}}" marker-end="url(#cw-w)"/>
+    <path d="M521 74 H531" stroke="{{live}}" marker-end="url(#cw-w)"/>
+    <path d="M694 74 H704" stroke="{{dim}}" stroke-dasharray="1.5 3.5" marker-end="url(#cw-d)"/>
+  </g>
+
+  <!-- The graph both paths meet at -->
+  <g fill="none" stroke-width="1.4" stroke-linecap="round">
+    <path class="cw-flow" d="M613 112 V134 Q613 140 607 140 H520" stroke="{{live}}" marker-end="url(#cw-w)"/>
+    <path class="cw-flow" d="M361 140 H273 Q267 140 267 146 V190" stroke="{{edge}}" marker-end="url(#cw-r)"/>
+  </g>
+  <rect x="364" y="127" width="152" height="26" rx="13" fill="{{edgeTint}}" stroke="{{edge}}" stroke-opacity=".7" stroke-width="1.2"/>
+  <rect class="cw-lit" x="364" y="127" width="152" height="26" rx="13" fill="{{liveTint}}" stroke="{{live}}" stroke-width="1.6" style="animation-delay:3.9s"/>
+  <rect class="cw-lit" x="364" y="127" width="152" height="26" rx="13" fill="{{edgeTint}}" stroke="{{edge}}" stroke-width="1.6" style="animation-delay:7.5s"/>
+  <g stroke="{{edge}}" stroke-width="1.2" fill="{{edge}}">
+    <path d="M382 140 L391 134 L391 146 Z" fill="none"/>
+    <circle cx="382" cy="140" r="2.4" stroke="none"/>
+    <circle cx="391" cy="134" r="2.4" stroke="none"/>
+    <circle cx="391" cy="146" r="2.4" stroke="none"/>
+  </g>
+  <text x="402" y="144.5" font-size="12.5" font-weight="700" fill="{{text}}">temporal graph</text>
+
+  <!-- Read path -->
+  <text class="cw-m" x="15" y="182" font-size="9.5" font-weight="700" letter-spacing="0.2em" fill="{{edge}}">READ PATH</text>
+  <g class="cw-pulse">
+    <rect x="771" y="168" width="94" height="20" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-opacity=".7" stroke-width="1.1"/>
+    <text class="cw-m" x="818" y="181.5" font-size="9" font-weight="700" text-anchor="middle" letter-spacing="0.1em" fill="{{live}}">0 LLM CALLS</text>
+  </g>
+
+  <g transform="translate(15,194)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-width="1.6" style="animation-delay:6.6s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">01</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Query</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">search_memory, or</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">the REST API</text>
+  </g>
+  <g transform="translate(188,194)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-width="1.6" style="animation-delay:7.5s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">02</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Two arms</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">full-text + vector,</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">side by side</text>
+  </g>
+  <g transform="translate(361,194)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-width="1.6" style="animation-delay:8.4s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">03</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Fuse</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">reciprocal rank</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">fusion (RRF)</text>
+  </g>
+  <g transform="translate(534,194)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-width="1.6" style="animation-delay:9.3s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">04</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Rerank</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">local cross-encoder,</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">opt-in on REST</text>
+  </g>
+  <g transform="translate(707,194)">
+    <rect width="158" height="76" rx="10" fill="{{plainTint}}" stroke="{{line}}" stroke-width="1.2"/>
+    <rect class="cw-lit" width="158" height="76" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-width="1.6" style="animation-delay:10.2s"/>
+    <text class="cw-m" x="11" y="18" font-size="9" fill="{{faint}}">05</text>
+    <text x="11" y="37" font-size="13.5" font-weight="700" fill="{{text}}">Return</text>
+    <text class="cw-m" x="11" y="54" font-size="9" fill="{{dim}}">ranked memories, or a</text>
+    <text class="cw-m" x="11" y="67" font-size="9" fill="{{dim}}">cited context pack</text>
+  </g>
+  <g fill="none" stroke="{{edge}}" stroke-width="1.4" stroke-linecap="round">
+    <path d="M175 232 H185" marker-end="url(#cw-r)"/>
+    <path d="M348 232 H358" marker-end="url(#cw-r)"/>
+    <path d="M521 232 H531" marker-end="url(#cw-r)"/>
+    <path d="M694 232 H704" marker-end="url(#cw-r)"/>
+  </g>
+</svg>

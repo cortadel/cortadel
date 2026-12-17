@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 276" role="img" aria-label="Claude Code, Codex, Cursor and any other MCP client read and write one Cortadel memory. A superseded fact is closed with an end date, so a search returns the current answer and as_of returns the earlier one." font-family="{{sans}}">
+  <defs>
+    <linearGradient id="ch-brand" x1="16" y1="14" x2="102" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="{{brand0}}"/>
+      <stop offset=".55" stop-color="{{brand1}}"/>
+      <stop offset="1" stop-color="{{brand2}}"/>
+    </linearGradient>
+    <radialGradient id="ch-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="{{brand1}}" stop-opacity="{{glow}}"/>
+      <stop offset=".6" stop-color="{{brand1}}" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="{{brand1}}" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="ch-in" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="{{live}}"/>
+    </marker>
+    <marker id="ch-out" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="{{edge}}"/>
+    </marker>
+    <style>
+      .ch-m { font-family: {{mono}}; }
+      /* Dashes travel along the path. The offset is two dash periods, so the loop has no seam. */
+      .ch-flow { stroke-dasharray: 5 7; animation: ch-mv 1.4s linear infinite; }
+      @keyframes ch-mv { to { stroke-dashoffset: -24 } }
+      .ch-pulse { transform-box: fill-box; transform-origin: center; animation: ch-p 2.2s ease-in-out infinite; }
+      @keyframes ch-p { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .45; transform: scale(1.25) } }
+      .ch-orbit { transform-origin: 440px 140px; animation: ch-sp 14s linear infinite; }
+      @keyframes ch-sp { to { transform: rotate(360deg) } }
+      .ch-node { animation: ch-n 3s ease-in-out infinite; }
+      @keyframes ch-n { 0%, 100% { opacity: 1 } 50% { opacity: .55 } }
+
+      /* One 12 s loop. The playhead leaves "now", crosses Jul on the way to May, holds, and
+         returns. It crosses Jul at 34% and again at 84%, and every other part switches there. */
+      .ch-head { animation: ch-scrub 12s ease-in-out infinite; }
+      @keyframes ch-scrub { 0%, 28% { transform: translateX(0) } 40%, 78% { transform: translateX(-168px) } 90%, 100% { transform: translateX(0) } }
+      .ch-now { animation: ch-now 12s linear infinite; }
+      @keyframes ch-now { 0%, 33% { opacity: 1 } 35%, 83% { opacity: 0 } 85%, 100% { opacity: 1 } }
+      .ch-then { opacity: 0; animation: ch-then 12s linear infinite; }
+      @keyframes ch-then { 0%, 33% { opacity: 0 } 35%, 83% { opacity: 1 } 85%, 100% { opacity: 0 } }
+      .ch-new { animation: ch-new 12s linear infinite; }
+      @keyframes ch-new { 0%, 33% { opacity: 1 } 35%, 83% { opacity: .28 } 85%, 100% { opacity: 1 } }
+      .ch-old { opacity: .62; animation: ch-old 12s linear infinite; }
+      @keyframes ch-old { 0%, 33% { opacity: .62 } 35%, 83% { opacity: 1 } 85%, 100% { opacity: .62 } }
+
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <g class="ch-m" font-size="9.5" font-weight="700" letter-spacing="0.2em">
+    <text x="16" y="24" fill="{{edge}}">AGENTS · READ + WRITE</text>
+    <text x="440" y="24" fill="{{live}}" text-anchor="middle">ONE MEMORY</text>
+    <text x="864" y="24" fill="{{flag}}" text-anchor="end">WHAT WAS TRUE WHEN</text>
+  </g>
+
+  <!-- Clients -->
+  <g transform="translate(16,40)">
+    <rect width="240" height="46" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-opacity=".55" stroke-width="1.2"/>
+    <path d="M17 17 L23 23 L17 29 M26 29 H32" fill="none" stroke="{{live}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="20" font-size="13.5" font-weight="700" fill="{{text}}">Claude Code</text>
+    <text class="ch-m" x="48" y="35" font-size="9.5" fill="{{dim}}"><tspan fill="{{live}}" font-weight="700">saved</tspan> · moved to Memphis</text>
+    <circle class="ch-pulse" cx="222" cy="23" r="4" fill="{{live}}"/>
+  </g>
+  <g transform="translate(16,94)">
+    <rect width="240" height="46" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-opacity=".55" stroke-width="1.2"/>
+    <path d="M21 17 L16 23 L21 29 M27 17 L32 23 L27 29" fill="none" stroke="{{edge}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="48" y="20" font-size="13.5" font-weight="700" fill="{{text}}">Codex</text>
+    <text class="ch-m" x="48" y="35" font-size="9.5" fill="{{dim}}"><tspan fill="{{edge}}" font-weight="700">recalled</tspan> · Memphis</text>
+    <circle class="ch-pulse" cx="222" cy="23" r="4" fill="{{edge}}" style="animation-delay:.7s"/>
+  </g>
+  <g transform="translate(16,148)">
+    <rect width="240" height="46" rx="10" fill="{{edgeTint}}" stroke="{{edge}}" stroke-opacity=".55" stroke-width="1.2"/>
+    <path d="M19 14 V30 L23.4 26.4 L27 33.6 L29.6 32.3 L26.1 25.2 H31.4 Z" fill="{{edge}}"/>
+    <text x="48" y="20" font-size="13.5" font-weight="700" fill="{{text}}">Cursor</text>
+    <text class="ch-m" x="48" y="35" font-size="9.5" fill="{{dim}}"><tspan fill="{{edge}}" font-weight="700">recalled</tspan> · Memphis</text>
+    <circle class="ch-pulse" cx="222" cy="23" r="4" fill="{{edge}}" style="animation-delay:1.4s"/>
+  </g>
+  <g transform="translate(16,202)">
+    <rect width="240" height="46" rx="10" fill="{{plainTint}}" stroke="{{dim}}" stroke-opacity=".6" stroke-width="1.2" stroke-dasharray="4 4"/>
+    <path d="M24 16 V30 M17 23 H31" fill="none" stroke="{{dim}}" stroke-width="2" stroke-linecap="round"/>
+    <text x="48" y="20" font-size="13.5" font-weight="700" fill="{{text}}">any MCP client</text>
+    <text class="ch-m" x="48" y="35" font-size="9.5" fill="{{dim}}">Streamable HTTP</text>
+  </g>
+
+  <!-- One write goes in, two reads come out -->
+  <g fill="none" stroke-width="1.6" stroke-linecap="round">
+    <path class="ch-flow" d="M260 63 C 306 63, 322 114, 364 128" stroke="{{live}}" marker-end="url(#ch-in)"/>
+    <path class="ch-flow" d="M366 136 C 330 136, 306 117, 264 117" stroke="{{edge}}" marker-end="url(#ch-out)" style="animation-delay:.3s"/>
+    <path class="ch-flow" d="M366 144 C 330 144, 306 171, 264 171" stroke="{{edge}}" marker-end="url(#ch-out)" style="animation-delay:.6s"/>
+    <path d="M260 225 C 306 225, 322 166, 364 152" stroke="{{dim}}" stroke-opacity=".7" stroke-dasharray="2 6"/>
+  </g>
+
+  <!-- Cortadel -->
+  <circle cx="440" cy="140" r="96" fill="url(#ch-glow)"/>
+  <g class="ch-orbit" fill="{{live}}">
+    <circle cx="440" cy="72" r="3.4"/>
+    <circle cx="498.9" cy="174" r="3.4"/>
+    <circle cx="381.1" cy="174" r="3.4"/>
+  </g>
+  <g transform="translate(440,140) scale(.86) translate(-60,-60)">
+    <g transform="translate(8.65 0)">
+      <g fill="none" stroke="url(#ch-brand)" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M87.7 24.54 A45 45 0 1 0 87.7 95.46" stroke-width="12"/>
+        <path d="M60 60 L82 60 M60 60 L49 40.95 M60 60 L49 79.05 M82 60 L49 40.95 M49 40.95 L49 79.05 M49 79.05 L82 60 M76 32.29 L82 60 M76 32.29 L49 40.95 M28 60 L49 40.95 M28 60 L49 79.05 M76 87.71 L49 79.05 M76 87.71 L82 60" stroke-width="2.4"/>
+      </g>
+      <g fill="url(#ch-brand)">
+        <circle cx="60" cy="60" r="9"/>
+        <circle class="ch-node" cx="82" cy="60" r="3.8"/>
+        <circle class="ch-node" cx="49" cy="40.95" r="3.8" style="animation-delay:.5s"/>
+        <circle class="ch-node" cx="49" cy="79.05" r="3.8" style="animation-delay:1s"/>
+        <circle class="ch-node" cx="76" cy="32.29" r="4.3" style="animation-delay:1.5s"/>
+        <circle class="ch-node" cx="28" cy="60" r="4.3" style="animation-delay:2s"/>
+        <circle class="ch-node" cx="76" cy="87.71" r="4.3" style="animation-delay:2.5s"/>
+      </g>
+    </g>
+  </g>
+  <text x="440" y="236" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="-0.01em" fill="{{text}}">Cortadel</text>
+  <text class="ch-m" x="440" y="254" font-size="9.5" font-weight="700" text-anchor="middle" letter-spacing="0.2em" fill="{{dim}}">MCP · REST · DASHBOARD</text>
+
+  <path class="ch-flow" d="M508 140 H566" fill="none" stroke="{{live}}" stroke-width="1.6" stroke-linecap="round" marker-end="url(#ch-in)" style="animation-delay:.5s"/>
+
+  <!-- Validity -->
+  <g transform="translate(576,40)">
+    <rect width="288" height="208" rx="10" fill="{{liveTint}}" stroke="{{live}}" stroke-opacity=".5" stroke-width="1.2"/>
+    <text class="ch-m" x="14" y="21" font-size="9" font-weight="700" letter-spacing="0.2em" fill="{{live}}">VALIDITY</text>
+    <text class="ch-m" x="274" y="21" font-size="9" text-anchor="end" fill="{{faint}}">nothing overwritten</text>
+
+    <g class="ch-m" font-size="9" fill="{{dim}}">
+      <text x="18" y="40">Mar</text>
+      <text x="102" y="40" text-anchor="middle">May</text>
+      <text x="186" y="40" text-anchor="middle">Jul</text>
+      <text x="270" y="40" text-anchor="end">now</text>
+    </g>
+    <path d="M18 56 H270 M18 53 V59 M102 53 V59 M186 53 V59 M270 53 V59" fill="none" stroke="{{line}}" stroke-width="1.2" stroke-linecap="round"/>
+
+    <g class="ch-old">
+      <rect x="18" y="66" width="168" height="8" rx="4" fill="{{past}}"/>
+      <path d="M186 63 V77" stroke="{{past}}" stroke-width="2" stroke-linecap="round"/>
+      <rect x="18" y="103" width="9" height="9" rx="2.5" fill="{{past}}"/>
+      <text x="34" y="112" font-size="12" fill="{{text}}">ships from Rotterdam</text>
+      <text class="ch-m" x="270" y="112" font-size="9" text-anchor="end" fill="{{past}}">closed Jul</text>
+    </g>
+    <g class="ch-new">
+      <rect x="186" y="82" width="84" height="8" rx="4" fill="{{live}}"/>
+      <rect x="18" y="121" width="9" height="9" rx="2.5" fill="{{live}}"/>
+      <text x="34" y="130" font-size="12" font-weight="700" fill="{{text}}">ships from Memphis</text>
+      <text class="ch-m" x="270" y="130" font-size="9" font-weight="700" text-anchor="end" fill="{{live}}">live</text>
+    </g>
+
+    <g class="ch-head">
+      <path d="M270 51 V96" stroke="{{flag}}" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M265 45 H275 L270 51 Z" fill="{{flag}}"/>
+    </g>
+
+    <path d="M14 143 H274" stroke="{{line}}" stroke-width="1"/>
+    <g class="ch-m" font-size="10">
+      <text class="ch-now" x="14" y="162" fill="{{dim}}">search_memory</text>
+      <text class="ch-then" x="14" y="162" fill="{{dim}}">search_memory · <tspan fill="{{flag}}" font-weight="700">as_of May 1</tspan></text>
+    </g>
+    <g font-size="13">
+      <text class="ch-now" x="14" y="182" fill="{{dim}}">→ ships from <tspan fill="{{live}}" font-weight="700">Memphis</tspan></text>
+      <text class="ch-then" x="14" y="182" fill="{{dim}}">→ ships from <tspan fill="{{flag}}" font-weight="700">Rotterdam</tspan></text>
+    </g>
+    <text class="ch-m" x="14" y="198" font-size="9" fill="{{faint}}">no LLM call on the read path</text>
+  </g>
+</svg>
